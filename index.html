@@ -1,0 +1,1616 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AI考公规划老师</title>
+<style>
+/* ========== 全局样式 ========== */
+:root {
+  --bg: #0a0e27; --bg2: #111638; --card: #1a1f4e; --card-hover: #222868;
+  --text: #e8e9f3; --text2: #a0a5c0; --p: #6c63ff; --p2: #8b83ff;
+  --border: #2a2f6e; --shadow: 0 8px 32px rgba(0,0,0,0.3);
+  --radius: 16px; --radius-sm: 10px; --transition: all 0.3s ease;
+  --nav-bg: rgba(10,14,39,0.95);
+  --gradient: linear-gradient(135deg, #6c63ff, #ff6b9d);
+  --gradient2: linear-gradient(135deg, #667eea, #764ba2);
+}
+[data-theme="light"] {
+  --bg: #f0f2f5; --bg2: #ffffff; --card: #ffffff; --card-hover: #f5f7fa;
+  --text: #1a1a2e; --text2: #666; --p: #6c63ff; --p2: #8b83ff;
+  --border: #e0e0e0; --shadow: 0 8px 32px rgba(0,0,0,0.1);
+  --nav-bg: rgba(255,255,255,0.95);
+}
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI','PingFang SC','Microsoft YaHei',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;overflow-x:hidden;transition:var(--transition)}
+a{color:var(--p);text-decoration:none}
+img{max-width:100%}
+::-webkit-scrollbar{width:6px}
+::-webkit-scrollbar-track{background:var(--bg)}
+::-webkit-scrollbar-thumb{background:var(--p);border-radius:3px}
+
+/* ========== 页面区块控制 ========== */
+.page-section{display:none;animation:fadeIn 0.4s ease}
+.page-section.active{display:block}
+@keyframes fadeIn{from{opacity:0;transform:translateY(20px)}to{opacity:1;transform:translateY(0)}}
+
+/* ========== 导航栏 ========== */
+.navbar{position:fixed;top:0;left:0;right:0;z-index:1000;background:var(--nav-bg);backdrop-filter:blur(20px);border-bottom:1px solid var(--border);transition:var(--transition)}
+.nav-inner{max-width:1200px;margin:0 auto;display:flex;align-items:center;height:60px;padding:0 20px;overflow-x:auto;gap:2px}
+.nav-inner::-webkit-scrollbar{height:0}
+.nav-logo{font-size:18px;font-weight:800;background:var(--gradient);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;white-space:nowrap;margin-right:16px;flex-shrink:0}
+.nav-links{display:flex;gap:2px;flex-wrap:nowrap}
+.nav-links a{white-space:nowrap;padding:6px 12px;border-radius:20px;font-size:13px;color:var(--text2);cursor:pointer;transition:var(--transition);text-decoration:none}
+.nav-links a:hover,.nav-links a.active{color:var(--text);background:var(--p);color:#fff}
+.theme-btn{position:fixed;top:70px;right:20px;z-index:999;width:44px;height:44px;border-radius:50%;border:none;background:var(--card);color:var(--text);cursor:pointer;font-size:20px;box-shadow:var(--shadow);transition:var(--transition);display:flex;align-items:center;justify-content:center}
+.theme-btn:hover{transform:scale(1.1)}
+
+/* ========== 首页 ========== */
+#page-home{min-height:100vh;padding-top:60px;position:relative;overflow:hidden}
+.stars{position:fixed;top:0;left:0;width:100%;height:100%;pointer-events:none;z-index:0}
+.star{position:absolute;background:#fff;border-radius:50%;animation:twinkle var(--duration) ease-in-out infinite alternate}
+@keyframes twinkle{0%{opacity:0.2;transform:scale(0.8)}100%{opacity:1;transform:scale(1.2)}}
+.hero{position:relative;z-index:1;min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:80px 20px 40px;text-align:center}
+.hero-badge{display:inline-block;padding:6px 20px;border-radius:20px;background:rgba(108,99,255,0.15);color:var(--p);font-size:13px;margin-bottom:24px;border:1px solid rgba(108,99,255,0.3)}
+.hero h1{font-size:clamp(32px,6vw,64px);font-weight:900;margin-bottom:16px;line-height:1.2}
+.hero h1 span{background:var(--gradient);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+.hero p{font-size:clamp(14px,2vw,18px);color:var(--text2);max-width:600px;margin-bottom:32px;line-height:1.8}
+.hero-btns{display:flex;gap:12px;flex-wrap:wrap;justify-content:center}
+.btn-primary,.btn-secondary{padding:14px 32px;border-radius:50px;font-size:16px;font-weight:600;cursor:pointer;transition:var(--transition);border:none}
+.btn-primary{background:var(--gradient);color:#fff;box-shadow:0 4px 20px rgba(108,99,255,0.4)}
+.btn-primary:hover{transform:translateY(-2px);box-shadow:0 8px 30px rgba(108,99,255,0.5)}
+.btn-secondary{background:var(--card);color:var(--text);border:1px solid var(--border)}
+.btn-secondary:hover{background:var(--card-hover);transform:translateY(-2px)}
+.stats-row{display:grid;grid-template-columns:repeat(3,1fr);gap:24px;max-width:800px;width:100%;margin-top:48px}
+.stat-item{background:var(--card);border-radius:var(--radius);padding:24px;text-align:center;border:1px solid var(--border);transition:var(--transition)}
+.stat-item:hover{transform:translateY(-4px);box-shadow:var(--shadow)}
+.stat-num{font-size:clamp(28px,4vw,42px);font-weight:900;background:var(--gradient);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+.stat-label{font-size:14px;color:var(--text2);margin-top:8px}
+.features{margin-top:60px;display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:20px;max-width:1000px;width:100%}
+.feature-card{background:var(--card);border-radius:var(--radius);padding:28px;border:1px solid var(--border);transition:var(--transition);text-align:left}
+.feature-card:hover{transform:translateY(-4px);box-shadow:var(--shadow);border-color:var(--p)}
+.feature-icon{width:48px;height:48px;border-radius:12px;background:rgba(108,99,255,0.15);display:flex;align-items:center;justify-content:center;font-size:24px;margin-bottom:16px}
+.feature-card h3{font-size:16px;margin-bottom:8px}
+.feature-card p{font-size:13px;color:var(--text2);line-height:1.6}
+
+/* ========== 页面通用 ========== */
+.page-container{padding-top:80px;padding-bottom:60px;min-height:100vh;max-width:1100px;margin:0 auto;padding-left:20px;padding-right:20px}
+.page-header{text-align:center;margin-bottom:40px}
+.page-header h1{font-size:clamp(24px,3.5vw,36px);font-weight:800;margin-bottom:8px}
+.page-header h1 span{background:var(--gradient);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+.page-header p{color:var(--text2);font-size:15px}
+.section-title{font-size:20px;font-weight:700;margin-bottom:20px;padding-bottom:10px;border-bottom:2px solid var(--border);display:flex;align-items:center;gap:8px}
+.section-title .icon{font-size:22px}
+
+/* ========== 卡片 ========== */
+.card{background:var(--card);border-radius:var(--radius);padding:24px;border:1px solid var(--border);transition:var(--transition);margin-bottom:16px}
+.card:hover{box-shadow:var(--shadow)}
+.card h3{font-size:16px;margin-bottom:8px;color:var(--text)}
+.card p{font-size:14px;color:var(--text2);line-height:1.7}
+
+/* ========== 表单 ========== */
+.form-group{margin-bottom:16px}
+.form-group label{display:block;font-size:14px;font-weight:600;margin-bottom:6px;color:var(--text)}
+.form-group input,.form-group select,.form-group textarea{width:100%;padding:10px 14px;border-radius:var(--radius-sm);border:1px solid var(--border);background:var(--bg);color:var(--text);font-size:14px;transition:var(--transition);outline:none}
+.form-group input:focus,.form-group select:focus,.form-group textarea:focus{border-color:var(--p);box-shadow:0 0 0 3px rgba(108,99,255,0.15)}
+.form-group textarea{min-height:100px;resize:vertical}
+.form-row{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+
+/* ========== 标签页 ========== */
+.tabs{display:flex;gap:4px;margin-bottom:24px;flex-wrap:wrap;border-bottom:2px solid var(--border);padding-bottom:2px}
+.tab-btn{padding:10px 20px;border:none;background:transparent;color:var(--text2);cursor:pointer;font-size:14px;font-weight:600;border-radius:var(--radius-sm) var(--radius-sm) 0 0;transition:var(--transition);position:relative}
+.tab-btn:hover{color:var(--text);background:var(--card)}
+.tab-btn.active{color:var(--p);background:rgba(108,99,255,0.1)}
+.tab-btn.active::after{content:'';position:absolute;bottom:-2px;left:0;right:0;height:2px;background:var(--p);border-radius:1px}
+.tab-content{display:none;animation:fadeIn 0.3s ease}
+.tab-content.active{display:block}
+
+/* ========== 网格 ========== */
+.grid-2{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.grid-3{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+.grid-4{display:grid;grid-template-columns:repeat(4,1fr);gap:16px}
+
+/* ========== Toast ========== */
+.toast{position:fixed;top:80px;left:50%;transform:translateX(-50%);z-index:9999;padding:12px 24px;border-radius:var(--radius-sm);background:var(--card);color:var(--text);border:1px solid var(--border);box-shadow:var(--shadow);font-size:14px;opacity:0;transition:all 0.3s ease;pointer-events:none}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+.toast.success{border-color:#4caf50;background:rgba(76,175,80,0.1);color:#4caf50}
+.toast.error{border-color:#f44336;background:rgba(244,67,54,0.1);color:#f44336}
+.toast.warning{border-color:#ff9800;background:rgba(255,152,0,0.1);color:#ff9800}
+
+/* ========== 模态框 ========== */
+.modal-overlay{position:fixed;top:0;left:0;right:0;bottom:0;background:rgba(0,0,0,0.6);z-index:2000;display:none;align-items:center;justify-content:center;padding:20px}
+.modal-overlay.show{display:flex}
+.modal-content{background:var(--card);border-radius:var(--radius);padding:28px;max-width:600px;width:100%;max-height:80vh;overflow-y:auto;border:1px solid var(--border);animation:fadeIn 0.3s ease}
+.modal-content h2{font-size:18px;margin-bottom:16px}
+.modal-close{float:right;background:none;border:none;color:var(--text2);font-size:20px;cursor:pointer;padding:4px}
+
+/* ========== 响应式 ========== */
+@media(max-width:768px){
+  .nav-links a{padding:5px 10px;font-size:12px}
+  .form-row{grid-template-columns:1fr}
+  .grid-2,.grid-3,.grid-4{grid-template-columns:1fr}
+  .stats-row{grid-template-columns:1fr;gap:12px}
+  .features{grid-template-columns:1fr}
+  .page-container{padding-top:70px;padding-left:12px;padding-right:12px}
+}
+
+/* ========== 各页面专用样式 ========== */
+
+/* 首页 - 额外 */
+.hero-wave{position:absolute;bottom:0;left:0;width:100%;height:120px;background:var(--bg);clip-path:ellipse(50% 100% at 50% 100%);z-index:0}
+
+/* 入门科普 */
+.knowledge-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:20px}
+.knowledge-card{background:var(--card);border-radius:var(--radius);padding:24px;border:1px solid var(--border);transition:var(--transition)}
+.knowledge-card:hover{transform:translateY(-4px);box-shadow:var(--shadow);border-color:var(--p)}
+.knowledge-card .kc-icon{font-size:36px;margin-bottom:12px}
+.knowledge-card h3{font-size:16px;margin-bottom:8px}
+.knowledge-card p{font-size:13px;color:var(--text2);line-height:1.7}
+.timeline{position:relative;padding-left:24px}
+.timeline::before{content:'';position:absolute;left:8px;top:0;bottom:0;width:2px;background:var(--p);opacity:0.3}
+.timeline-item{position:relative;margin-bottom:24px;padding-left:16px}
+.timeline-item::before{content:'';position:absolute;left:-20px;top:6px;width:10px;height:10px;border-radius:50%;background:var(--p);border:2px solid var(--bg)}
+.timeline-item .time{font-size:12px;color:var(--p);font-weight:700;margin-bottom:4px;display:block}
+.timeline-item h4{font-size:15px;margin-bottom:4px}
+.timeline-item p{font-size:13px;color:var(--text2)}
+
+/* 选岗辅助 */
+.helper-grid{display:grid;grid-template-columns:1fr 1fr;gap:24px}
+@media(max-width:768px){.helper-grid{grid-template-columns:1fr}}
+.helper-card{background:var(--card);border-radius:var(--radius);padding:24px;border:1px solid var(--border)}
+.helper-card h3{font-size:16px;margin-bottom:16px;display:flex;align-items:center;gap:8px}
+.helper-card h3 .icon{font-size:20px}
+.helper-card .tip-item{display:flex;align-items:flex-start;gap:10px;padding:10px 0;border-bottom:1px solid var(--border)}
+.helper-card .tip-item:last-child{border-bottom:none}
+.helper-card .tip-item .num{width:24px;height:24px;border-radius:50%;background:var(--p);color:#fff;font-size:12px;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.helper-card .tip-item .txt{font-size:13px;color:var(--text2);line-height:1.6}
+.helper-card .tip-item .txt strong{color:var(--text)}
+.result-card{background:var(--card);border-radius:var(--radius);padding:20px;border:1px solid var(--border);margin-top:16px;display:none}
+.result-card.show{display:block}
+.result-card h4{font-size:15px;margin-bottom:12px;color:var(--p)}
+.result-card .result-item{display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid var(--border);font-size:14px}
+.result-card .result-item:last-child{border-bottom:none}
+.result-card .result-item .label{color:var(--text2)}
+.result-card .result-item .value{font-weight:600}
+
+/* 考试内容 */
+.exam-grid{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+@media(max-width:768px){.exam-grid{grid-template-columns:1fr}}
+.exam-module{background:var(--card);border-radius:var(--radius);padding:24px;border:1px solid var(--border);transition:var(--transition)}
+.exam-module:hover{transform:translateY(-2px);box-shadow:var(--shadow)}
+.exam-module .em-header{display:flex;align-items:center;gap:12px;margin-bottom:12px}
+.exam-module .em-icon{width:44px;height:44px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:22px}
+.exam-module .em-icon.xingce{background:rgba(108,99,255,0.15)}
+.exam-module .em-icon.shenlun{background:rgba(255,107,157,0.15)}
+.exam-module h3{font-size:16px}
+.exam-module .em-detail{font-size:13px;color:var(--text2);line-height:1.7}
+.exam-module .em-detail .tag{display:inline-block;padding:2px 10px;border-radius:12px;background:rgba(108,99,255,0.1);color:var(--p);font-size:12px;margin:2px}
+
+/* 智能规划 */
+.plan-form{max-width:700px;margin:0 auto}
+.plan-result{display:none;margin-top:24px}
+.plan-result.show{display:block}
+.plan-result .plan-content{background:var(--card);border-radius:var(--radius);padding:24px;border:1px solid var(--border);line-height:1.8;font-size:14px;white-space:pre-wrap}
+.plan-result .plan-content h2,.plan-result .plan-content h3,.plan-result .plan-content h4{color:var(--p);margin-top:16px;margin-bottom:8px}
+
+/* 学习资料 */
+.resource-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:20px}
+.resource-card{background:var(--card);border-radius:var(--radius);padding:20px;border:1px solid var(--border);transition:var(--transition)}
+.resource-card:hover{transform:translateY(-4px);box-shadow:var(--shadow);border-color:var(--p)}
+.resource-card .rc-icon{font-size:32px;margin-bottom:8px}
+.resource-card h3{font-size:15px;margin-bottom:6px}
+.resource-card p{font-size:13px;color:var(--text2);margin-bottom:12px;line-height:1.6}
+.resource-card .rc-link{display:inline-block;padding:6px 16px;border-radius:20px;background:var(--p);color:#fff;font-size:12px;font-weight:600;cursor:pointer;transition:var(--transition);border:none}
+.resource-card .rc-link:hover{opacity:0.85;transform:translateY(-1px)}
+.grading-section{background:var(--card);border-radius:var(--radius);padding:24px;border:1px solid var(--border);margin-top:24px}
+.grading-section h3{font-size:16px;margin-bottom:16px;display:flex;align-items:center;gap:8px}
+.grading-result{display:none;margin-top:16px;padding:16px;border-radius:var(--radius-sm);background:var(--bg);border:1px solid var(--border);line-height:1.8;font-size:14px;white-space:pre-wrap}
+.grading-result.show{display:block}
+.grading-history{max-height:300px;overflow-y:auto}
+.grading-history .gh-item{padding:10px;border-radius:8px;background:var(--bg);margin-bottom:8px;cursor:pointer;transition:var(--transition);font-size:13px}
+.grading-history .gh-item:hover{background:var(--card-hover)}
+.grading-history .gh-item .gh-type{display:inline-block;padding:1px 8px;border-radius:8px;font-size:11px;font-weight:600;margin-right:6px}
+.grading-history .gh-item .gh-type.xingce{background:rgba(108,99,255,0.2);color:var(--p)}
+.grading-history .gh-item .gh-type.shenlun{background:rgba(255,107,157,0.2);color:#ff6b9d}
+.grading-history .gh-item .gh-type.interview{background:rgba(0,200,150,0.2);color:#00c896}
+
+/* 时政推送 */
+.news-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:20px}
+.news-card{background:var(--card);border-radius:var(--radius);padding:20px;border:1px solid var(--border);transition:var(--transition);cursor:pointer}
+.news-card:hover{transform:translateY(-4px);box-shadow:var(--shadow)}
+.news-card .news-tag{display:inline-block;padding:2px 10px;border-radius:10px;font-size:11px;font-weight:600;margin-bottom:8px}
+.news-card .news-tag.policy{background:rgba(108,99,255,0.15);color:var(--p)}
+.news-card .news-tag.hot{background:rgba(255,107,157,0.15);color:#ff6b9d}
+.news-card .news-tag.law{background:rgba(0,200,150,0.15);color:#00c896}
+.news-card .news-tag.economy{background:rgba(255,193,7,0.15);color:#ffc107}
+.news-card .news-date{font-size:12px;color:var(--text2);margin-bottom:6px}
+.news-card h3{font-size:15px;margin-bottom:6px;line-height:1.4}
+.news-card p{font-size:13px;color:var(--text2);line-height:1.6}
+.news-filter{display:flex;gap:8px;margin-bottom:20px;flex-wrap:wrap}
+.news-filter button{padding:6px 16px;border-radius:20px;border:1px solid var(--border);background:transparent;color:var(--text2);cursor:pointer;font-size:13px;transition:var(--transition)}
+.news-filter button:hover,.news-filter button.active{background:var(--p);color:#fff;border-color:var(--p)}
+
+/* 答题技巧 */
+.tips-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:20px}
+.tip-card{background:var(--card);border-radius:var(--radius);padding:24px;border:1px solid var(--border);transition:var(--transition)}
+.tip-card:hover{transform:translateY(-4px);box-shadow:var(--shadow)}
+.tip-card .tip-num{width:36px;height:36px;border-radius:50%;background:var(--gradient);color:#fff;display:flex;align-items:center;justify-content:center;font-size:16px;font-weight:700;margin-bottom:12px}
+.tip-card h3{font-size:16px;margin-bottom:8px}
+.tip-card p{font-size:13px;color:var(--text2);line-height:1.7}
+.tip-card .tip-example{margin-top:12px;padding:12px;border-radius:8px;background:var(--bg);font-size:13px;color:var(--text2);border-left:3px solid var(--p)}
+
+/* 面试准备 */
+.interview-grid{display:grid;grid-template-columns:1fr;gap:20px}
+.interview-card{background:var(--card);border-radius:var(--radius);padding:24px;border:1px solid var(--border);transition:var(--transition)}
+.interview-card:hover{box-shadow:var(--shadow)}
+.interview-card .q-header{display:flex;align-items:flex-start;gap:12px;margin-bottom:16px}
+.interview-card .q-type{display:inline-block;padding:3px 12px;border-radius:12px;font-size:12px;font-weight:600}
+.interview-card .q-type.comprehensive{background:rgba(108,99,255,0.15);color:var(--p)}
+.interview-card .q-type.planning{background:rgba(255,107,157,0.15);color:#ff6b9d}
+.interview-card .q-type.emergency{background:rgba(255,193,7,0.15);color:#ffc107}
+.interview-card .q-type.interpersonal{background:rgba(0,200,150,0.15);color:#00c896}
+.interview-card .q-type.social{background:rgba(255,152,0,0.15);color:#ff9800}
+.interview-card h3{font-size:15px;margin-bottom:4px;line-height:1.4}
+.interview-card .q-text{font-size:14px;color:var(--text2);margin-bottom:16px;line-height:1.7}
+.interview-card .q-answer{display:none;padding:16px;border-radius:8px;background:var(--bg);border-left:3px solid var(--p);font-size:14px;line-height:1.8;color:var(--text2)}
+.interview-card .q-answer.show{display:block}
+.interview-card .q-answer strong{color:var(--p)}
+.interview-card .q-btn{padding:8px 20px;border-radius:20px;border:1px solid var(--p);background:transparent;color:var(--p);cursor:pointer;font-size:13px;font-weight:600;transition:var(--transition)}
+.interview-card .q-btn:hover{background:var(--p);color:#fff}
+
+/* 学习计划 */
+.schedule-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:20px;flex-wrap:wrap;gap:12px}
+.schedule-header .week-nav{display:flex;align-items:center;gap:8px}
+.schedule-header .week-nav button{width:36px;height:36px;border-radius:50%;border:1px solid var(--border);background:var(--card);color:var(--text);cursor:pointer;font-size:16px;transition:var(--transition);display:flex;align-items:center;justify-content:center}
+.schedule-header .week-nav button:hover{background:var(--p);color:#fff;border-color:var(--p)}
+.schedule-header .week-nav span{font-size:16px;font-weight:700;min-width:120px;text-align:center}
+.schedule-header .phase-badge{padding:4px 14px;border-radius:12px;font-size:12px;font-weight:600}
+.phase-badge.foundation{background:rgba(108,99,255,0.15);color:var(--p)}
+.phase-badge.enhance{background:rgba(255,107,157,0.15);color:#ff6b9d}
+.phase-badge.exam{background:rgba(255,193,7,0.15);color:#ffc107}
+.phase-badge.sprint{background:rgba(0,200,150,0.15);color:#00c896}
+.day-card{background:var(--card);border-radius:var(--radius);padding:16px;border:1px solid var(--border);margin-bottom:12px}
+.day-card .day-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;cursor:pointer}
+.day-card .day-header h4{font-size:15px;font-weight:700}
+.day-card .day-header .day-tag{font-size:12px;padding:2px 10px;border-radius:8px;font-weight:600}
+.day-tag.weekday{background:rgba(108,99,255,0.1);color:var(--p)}
+.day-tag.mock-exam{background:rgba(255,107,157,0.15);color:#ff6b9d}
+.day-tag.rest{background:rgba(0,200,150,0.15);color:#00c896}
+.task-item{display:flex;align-items:center;gap:10px;padding:6px 0;font-size:14px}
+.task-item input[type="checkbox"]{width:16px;height:16px;accent-color:var(--p);cursor:pointer}
+.task-item .task-text{flex:1;color:var(--text2)}
+.task-item .task-text.done{text-decoration:line-through;color:var(--text2);opacity:0.5}
+.task-item .task-time{font-size:12px;color:var(--text2);background:var(--bg);padding:2px 8px;border-radius:6px}
+.task-item .task-type{font-size:11px;padding:1px 8px;border-radius:6px;font-weight:600}
+.task-type.xingce{background:rgba(108,99,255,0.15);color:var(--p)}
+.task-type.shenlun{background:rgba(255,107,157,0.15);color:#ff6b9d}
+.task-type.review{background:rgba(0,200,150,0.15);color:#00c896}
+.task-type.mock{background:rgba(255,193,7,0.15);color:#ffc107}
+.stats-bar{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:20px}
+.stats-bar .stat-card{background:var(--card);border-radius:var(--radius-sm);padding:12px;text-align:center;border:1px solid var(--border)}
+.stats-bar .stat-card .num{font-size:20px;font-weight:800;color:var(--p)}
+.stats-bar .stat-card .label{font-size:12px;color:var(--text2);margin-top:2px}
+
+/* 个人中心 */
+.profile-grid{display:grid;grid-template-columns:1fr 1fr;gap:24px}
+@media(max-width:768px){.profile-grid{grid-template-columns:1fr}}
+.profile-card{background:var(--card);border-radius:var(--radius);padding:24px;border:1px solid var(--border)}
+.profile-card h3{font-size:16px;margin-bottom:16px;display:flex;align-items:center;gap:8px}
+.profile-card h3 .icon{font-size:20px}
+.profile-avatar{text-align:center;margin-bottom:20px}
+.profile-avatar .avatar-circle{width:80px;height:80px;border-radius:50%;background:var(--gradient);display:flex;align-items:center;justify-content:center;font-size:36px;color:#fff;margin:0 auto 12px}
+.profile-avatar .name{font-size:18px;font-weight:700}
+.profile-avatar .sub{font-size:13px;color:var(--text2);margin-top:4px}
+.ai-config .config-item{display:flex;align-items:center;justify-content:space-between;padding:10px 0;border-bottom:1px solid var(--border);font-size:14px}
+.ai-config .config-item:last-child{border-bottom:none}
+.ai-config .config-item .label{color:var(--text2)}
+.ai-config .config-item .value{font-weight:600}
+.ai-config select,.ai-config input{padding:6px 10px;border-radius:6px;border:1px solid var(--border);background:var(--bg);color:var(--text);font-size:13px;width:180px}
+.ai-config .test-btn{padding:6px 16px;border-radius:8px;border:none;background:var(--p);color:#fff;cursor:pointer;font-size:12px;font-weight:600;transition:var(--transition)}
+.ai-config .test-btn:hover{opacity:0.85}
+.ai-config .test-btn:disabled{background:var(--text2);cursor:not-allowed}
+.ai-config .test-result{font-size:12px;margin-top:6px;padding:6px;border-radius:4px;display:none}
+.ai-config .test-result.success{display:block;background:rgba(76,175,80,0.1);color:#4caf50}
+.ai-config .test-result.error{display:block;background:rgba(244,67,54,0.1);color:#f44336}
+.error-book-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:16px}
+.error-book-stats .eb-stat{background:var(--bg);border-radius:8px;padding:12px;text-align:center}
+.error-book-stats .eb-stat .num{font-size:18px;font-weight:800;color:var(--p)}
+.error-book-stats .eb-stat .label{font-size:11px;color:var(--text2)}
+.error-filter{display:flex;gap:6px;margin-bottom:12px;flex-wrap:wrap}
+.error-filter button{padding:4px 12px;border-radius:12px;border:1px solid var(--border);background:transparent;color:var(--text2);cursor:pointer;font-size:12px;transition:var(--transition)}
+.error-filter button:hover,.error-filter button.active{background:var(--p);color:#fff;border-color:var(--p)}
+.error-item{background:var(--bg);border-radius:8px;padding:12px;margin-bottom:8px;cursor:pointer;transition:var(--transition)}
+.error-item:hover{background:var(--card-hover)}
+.error-item .ei-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:4px}
+.error-item .ei-title{font-size:14px;font-weight:600}
+.error-item .ei-status{font-size:11px;padding:1px 8px;border-radius:8px}
+.ei-status.pending{background:rgba(255,152,0,0.15);color:#ff9800}
+.ei-status.mastered{background:rgba(76,175,80,0.15);color:#4caf50}
+.error-item .ei-module{font-size:12px;color:var(--text2);margin-bottom:4px}
+.error-item .ei-preview{font-size:12px;color:var(--text2);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.error-detail{display:none;padding:16px;background:var(--bg);border-radius:8px;margin-top:8px;font-size:13px;line-height:1.7}
+.error-detail.show{display:block}
+.error-detail strong{color:var(--p)}
+.error-detail .redo-area{margin-top:12px;padding-top:12px;border-top:1px solid var(--border)}
+.error-detail .redo-area textarea{width:100%;padding:8px;border-radius:6px;border:1px solid var(--border);background:var(--card);color:var(--text);font-size:13px;min-height:60px;resize:vertical}
+.error-detail .redo-area .redo-btn{padding:6px 16px;border-radius:8px;border:none;background:var(--p);color:#fff;cursor:pointer;font-size:12px;font-weight:600;margin-top:6px;transition:var(--transition)}
+.error-detail .redo-area .redo-btn:hover{opacity:0.85}
+
+/* 社区 */
+.community-toolbar{display:flex;justify-content:space-between;align-items:center;margin-bottom:20px;flex-wrap:wrap;gap:12px}
+.community-toolbar .create-btn{padding:10px 24px;border-radius:20px;border:none;background:var(--gradient);color:#fff;font-size:14px;font-weight:600;cursor:pointer;transition:var(--transition)}
+.community-toolbar .create-btn:hover{transform:translateY(-2px);box-shadow:0 4px 20px rgba(108,99,255,0.4)}
+.community-toolbar .search-box{display:flex;gap:6px}
+.community-toolbar .search-box input{padding:8px 14px;border-radius:20px;border:1px solid var(--border);background:var(--bg);color:var(--text);font-size:13px;width:200px;outline:none}
+.community-toolbar .search-box input:focus{border-color:var(--p)}
+.community-toolbar .search-box button{padding:8px 16px;border-radius:20px;border:none;background:var(--p);color:#fff;cursor:pointer;font-size:13px;font-weight:600;transition:var(--transition)}
+.community-toolbar .search-box button:hover{opacity:0.85}
+.post-card{background:var(--card);border-radius:var(--radius);padding:20px;border:1px solid var(--border);margin-bottom:16px;transition:var(--transition)}
+.post-card:hover{box-shadow:var(--shadow)}
+.post-card .post-header{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:8px}
+.post-card .post-title{font-size:16px;font-weight:700;cursor:pointer;transition:var(--transition)}
+.post-card .post-title:hover{color:var(--p)}
+.post-card .post-category{display:inline-block;padding:2px 10px;border-radius:10px;font-size:11px;font-weight:600}
+.post-category.xingce{background:rgba(108,99,255,0.15);color:var(--p)}
+.post-category.shenlun{background:rgba(255,107,157,0.15);color:#ff6b9d}
+.post-category.interview{background:rgba(0,200,150,0.15);color:#00c896}
+.post-category.exam{background:rgba(255,193,7,0.15);color:#ffc107}
+.post-category.study{background:rgba(255,152,0,0.15);color:#ff9800}
+.post-card .post-meta{font-size:12px;color:var(--text2);display:flex;gap:16px;flex-wrap:wrap}
+.post-card .post-content{font-size:14px;color:var(--text2);line-height:1.7;margin:10px 0;display:none}
+.post-card .post-content.show{display:block}
+.post-card .post-tags{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0}
+.post-card .post-tags .tag{font-size:11px;padding:2px 8px;border-radius:6px;background:var(--bg);color:var(--text2)}
+.post-card .post-actions{display:flex;gap:16px;margin-top:10px;padding-top:10px;border-top:1px solid var(--border)}
+.post-card .post-actions button{background:none;border:none;color:var(--text2);cursor:pointer;font-size:13px;transition:var(--transition);display:flex;align-items:center;gap:4px}
+.post-card .post-actions button:hover{color:var(--p)}
+.post-card .post-actions button.liked{color:#ff6b9d}
+.comment-section{display:none;margin-top:12px;padding-top:12px;border-top:1px solid var(--border)}
+.comment-section.show{display:block}
+.comment-section .comment-item{padding:8px 0;border-bottom:1px solid var(--border);font-size:13px}
+.comment-section .comment-item:last-child{border-bottom:none}
+.comment-section .comment-item .comment-author{font-weight:600;color:var(--p);margin-right:8px}
+.comment-section .comment-item .comment-text{color:var(--text2)}
+.comment-section .comment-item .comment-time{font-size:11px;color:var(--text2);margin-left:8px}
+.comment-input{display:flex;gap:8px;margin-top:8px}
+.comment-input input{flex:1;padding:8px 12px;border-radius:8px;border:1px solid var(--border);background:var(--bg);color:var(--text);font-size:13px;outline:none}
+.comment-input input:focus{border-color:var(--p)}
+.comment-input button{padding:8px 16px;border-radius:8px;border:none;background:var(--p);color:#fff;cursor:pointer;font-size:12px;font-weight:600;transition:var(--transition)}
+.comment-input button:hover{opacity:0.85}
+.create-post-form{display:none}
+.create-post-form.show{display:block}
+
+/* ========== 页脚 ========== */
+.footer{text-align:center;padding:20px;color:var(--text2);font-size:13px;border-top:1px solid var(--border);background:var(--bg)}
+</style>
+</head>
+<body>
+
+<!-- ========== Toast ========== -->
+<div id="toast" class="toast"></div>
+
+<!-- ========== 导航栏 ========== -->
+<nav class="navbar" id="navbar">
+  <div class="nav-inner">
+    <div class="nav-logo">AI考公规划老师</div>
+    <div class="nav-links">
+      <a onclick="showPage('home')" class="active" data-page="home">🏠 首页</a>
+      <a onclick="showPage('intro')" data-page="intro">📖 入门科普</a>
+      <a onclick="showPage('position')" data-page="position">🎯 选岗辅助</a>
+      <a onclick="showPage('exam')" data-page="exam">📚 考试内容</a>
+      <a onclick="showPage('plan')" data-page="plan">📋 智能规划</a>
+      <a onclick="showPage('resource')" data-page="resource">📖 学习资料</a>
+      <a onclick="showPage('news')" data-page="news">📰 时政推送</a>
+      <a onclick="showPage('tips')" data-page="tips">💡 答题技巧</a>
+      <a onclick="showPage('interview')" data-page="interview">🎤 面试准备</a>
+      <a onclick="showPage('schedule')" data-page="schedule">📅 学习计划</a>
+      <a onclick="showPage('profile')" data-page="profile">👤 个人中心</a>
+      <a onclick="showPage('community')" data-page="community">💬 社区</a>
+    </div>
+  </div>
+</nav>
+
+<!-- ========== 主题切换按钮 ========== -->
+<button class="theme-btn" onclick="toggleTheme()" id="themeBtn" title="切换主题">🌙</button>
+
+<!-- ========== 页面：首页 ========== -->
+<div id="page-home" class="page-section active">
+  <div class="stars" id="starsContainer"></div>
+  <div class="hero">
+    <div class="hero-badge">✨ AI智能备考 · 一站式服务</div>
+    <h1><span>AI考公规划老师</span></h1>
+    <p>基于AI人工智能的公务员考试备考平台，从入门科普到面试准备，为你提供全方位的备考指导</p>
+    <div class="hero-btns">
+      <button class="btn-primary" onclick="showPage('plan')">🎯 开始规划</button>
+      <button class="btn-secondary" onclick="showPage('resource')">📖 学习资料</button>
+      <button class="btn-secondary" onclick="showPage('schedule')">📅 学习计划</button>
+    </div>
+    <div class="stats-row">
+      <div class="stat-item">
+        <div class="stat-num" id="statUsers">0</div>
+        <div class="stat-label">👥 服务用户</div>
+      </div>
+      <div class="stat-item">
+        <div class="stat-num" id="statPlans">0</div>
+        <div class="stat-label">📋 生成计划</div>
+      </div>
+      <div class="stat-item">
+        <div class="stat-num" id="statRate">0%</div>
+        <div class="stat-label">🎯 上岸率</div>
+      </div>
+    </div>
+    <div class="features">
+      <div class="feature-card">
+        <div class="feature-icon">🤖</div>
+        <h3>AI智能辅导</h3>
+        <p>基于先进AI技术，提供个性化学习建议和智能批改服务</p>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon">📊</div>
+        <h3>科学规划</h3>
+        <p>根据你的时间安排和学习进度，自动生成最优备考计划</p>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon">📚</div>
+        <h3>海量资源</h3>
+        <p>整合优质学习资源，时政热点实时推送，备考资料一站获取</p>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon">👥</div>
+        <h3>学习社区</h3>
+        <p>与考友们交流经验、分享资料、互相鼓励，共同进步</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ========== 页面：入门科普 ========== -->
+<div id="page-intro" class="page-section">
+  <div class="page-container">
+    <div class="page-header">
+      <h1><span>📖 入门科普</span></h1>
+      <p>全面了解公务员考试，从入门到精通</p>
+    </div>
+    <div class="knowledge-grid">
+      <div class="knowledge-card">
+        <div class="kc-icon">📝</div>
+        <h3>什么是公务员考试？</h3>
+        <p>公务员考试是国家选拔优秀人才进入政府机关工作的重要渠道。主要分为国考（国家公务员考试）和省考（省级公务员考试）两种类型。国考一般在每年11-12月举行，省考则集中在次年的3-4月。</p>
+      </div>
+      <div class="knowledge-card">
+        <div class="kc-icon">📋</div>
+        <h3>考试科目</h3>
+        <p>公务员考试通常包括两个科目：<strong>行政职业能力测验（行测）</strong>和<strong>申论</strong>。行测主要考察逻辑推理、数量关系、言语理解等能力；申论则考察文字表达和综合分析能力。</p>
+      </div>
+      <div class="knowledge-card">
+        <div class="kc-icon">🎯</div>
+        <h3>报考条件</h3>
+        <p>一般要求：具有中华人民共和国国籍；18周岁以上、35周岁以下；具有大专以上文化程度；具有良好的政治素质和道德品行；具有正常履行职责的身体条件和心理素质。</p>
+      </div>
+      <div class="knowledge-card">
+        <div class="kc-icon">💰</div>
+        <h3>薪资待遇</h3>
+        <p>公务员薪资由基本工资、津贴补贴和奖金构成。整体待遇在当地属于中上水平，福利保障完善，工作稳定，是很多人理想的职业选择。</p>
+      </div>
+    </div>
+    <div class="card" style="margin-top:32px">
+      <h3 style="margin-bottom:16px;font-size:18px">📅 备考时间轴</h3>
+      <div class="timeline">
+        <div class="timeline-item">
+          <span class="time">第1-2个月</span>
+          <h4>基础学习阶段</h4>
+          <p>系统学习行测各模块基础知识，了解申论写作框架。每天保持2-3小时学习时间。</p>
+        </div>
+        <div class="timeline-item">
+          <span class="time">第3-4个月</span>
+          <h4>强化提升阶段</h4>
+          <p>针对薄弱模块专项突破，开始大量刷题。每周至少完成一套完整试卷，申论每周练习2-3篇。</p>
+        </div>
+        <div class="timeline-item">
+          <span class="time">第5个月</span>
+          <h4>真题冲刺阶段</h4>
+          <p>刷近5年真题，严格控制时间，模拟真实考试环境。分析错题，查漏补缺。</p>
+        </div>
+        <div class="timeline-item">
+          <span class="time">考前2周</span>
+          <h4>考前调整</h4>
+          <p>适度复习，调整作息，保持良好心态。准备考试用品，熟悉考场路线。</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ========== 页面：选岗辅助 ========== -->
+<div id="page-position" class="page-section">
+  <div class="page-container">
+    <div class="page-header">
+      <h1><span>🎯 选岗辅助</span></h1>
+      <p>科学分析，帮你找到最适合的岗位</p>
+    </div>
+    <div class="helper-grid">
+      <div class="helper-card">
+        <h3><span class="icon">📋</span> 岗位信息填写</h3>
+        <div class="form-group">
+          <label>学历</label>
+          <select id="posEducation"><option value="大专">大专</option><option value="本科" selected>本科</option><option value="硕士">硕士</option><option value="博士">博士</option></select>
+        </div>
+        <div class="form-group">
+          <label>专业</label>
+          <select id="posMajor"><option value="不限">不限</option><option value="计算机类">计算机类</option><option value="法学类">法学类</option><option value="财会类">财会类</option><option value="汉语言文学">汉语言文学</option><option value="管理学">管理学</option><option value="经济学">经济学</option><option value="新闻传播学">新闻传播学</option><option value="理学类">理学类</option><option value="工学类">工学类</option></select>
+        </div>
+        <div class="form-group">
+          <label>政治面貌</label>
+          <select id="posPolitics"><option value="不限">不限</option><option value="党员">中共党员</option><option value="共青团员">共青团员</option></select>
+        </div>
+        <div class="form-group">
+          <label>基层工作经验</label>
+          <select id="posExperience"><option value="不限">不限</option><option value="1年">1年</option><option value="2年">2年</option><option value="3年及以上">3年及以上</option></select>
+        </div>
+        <div class="form-group">
+          <label>意向地区</label>
+          <select id="posRegion"><option value="不限">不限</option><option value="北京">北京</option><option value="上海">上海</option><option value="广东">广东</option><option value="浙江">浙江</option><option value="江苏">江苏</option><option value="四川">四川</option><option value="湖北">湖北</option><option value="湖南">湖南</option><option value="其他">其他</option></select>
+        </div>
+        <button class="btn-primary" onclick="analyzePosition()" style="width:100%;margin-top:8px">🔍 智能分析</button>
+      </div>
+      <div class="helper-card">
+        <h3><span class="icon">💡</span> 选岗建议</h3>
+        <div class="tip-item"><span class="num">1</span><div class="txt"><strong>限制条件越多越好</strong><br>学历、专业、党员、基层经验等限制条件越多，竞争越小</div></div>
+        <div class="tip-item"><span class="num">2</span><div class="txt"><strong>关注报录比</strong><br>报名期间关注各岗位报录比，避免扎堆热门岗位</div></div>
+        <div class="tip-item"><span class="num">3</span><div class="txt"><strong>地域选择策略</strong><br>一线城市竞争大，但发展空间好；基层岗位竞争小，适合积累经验</div></div>
+        <div class="tip-item"><span class="num">4</span><div class="txt"><strong>单位层级考量</strong><br>中央部委>省直>市直>县区>乡镇，层级越高要求越高</div></div>
+        <div class="tip-item"><span class="num">5</span><div class="txt"><strong>关注历年分数线</strong><br>查阅往年进面分数线，评估自身实力，选择匹配的岗位</div></div>
+      </div>
+    </div>
+    <div class="result-card" id="posResult">
+      <h4>📊 分析结果</h4>
+      <div class="result-item"><span class="label">推荐岗位类型</span><span class="value" id="posType">-</span></div>
+      <div class="result-item"><span class="label">预计竞争比</span><span class="value" id="posCompetition">-</span></div>
+      <div class="result-item"><span class="label">建议报考地区</span><span class="value" id="posSuggested">-</span></div>
+      <div class="result-item"><span class="label">备考重点</span><span class="value" id="posFocus">-</span></div>
+      <div class="result-item"><span class="label">综合推荐指数</span><span class="value" id="posScore">-</span></div>
+    </div>
+  </div>
+</div>
+
+<!-- ========== 页面：考试内容 ========== -->
+<div id="page-exam" class="page-section">
+  <div class="page-container">
+    <div class="page-header">
+      <h1><span>📚 考试内容</span></h1>
+      <p>详细了解公务员考试科目和内容</p>
+    </div>
+    <div class="tabs">
+      <button class="tab-btn active" onclick="switchExamTab('xingce',this)">📝 行测</button>
+      <button class="tab-btn" onclick="switchExamTab('shenlun',this)">✍️ 申论</button>
+      <button class="tab-btn" onclick="switchExamTab('interview',this)">🎤 面试</button>
+    </div>
+    <div id="examTab-xingce" class="tab-content active">
+      <div class="exam-grid">
+        <div class="exam-module"><div class="em-header"><div class="em-icon xingce">🧮</div><h3>数量关系</h3></div><div class="em-detail">考察数学运算能力，包括数字推理和数学运算。常见题型：工程问题、行程问题、排列组合、概率问题等。<br><span class="tag">题量：10-15题</span><span class="tag">建议用时：15分钟</span></div></div>
+        <div class="exam-module"><div class="em-header"><div class="em-icon xingce">🧠</div><h3>判断推理</h3></div><div class="em-detail">考察逻辑推理能力，包括图形推理、定义判断、类比推理、逻辑判断等。<br><span class="tag">题量：30-35题</span><span class="tag">建议用时：30分钟</span></div></div>
+        <div class="exam-module"><div class="em-header"><div class="em-icon xingce">📖</div><h3>言语理解</h3></div><div class="em-detail">考察语言文字理解和表达能力，包括选词填空、片段阅读、语句表达等。<br><span class="tag">题量：30-40题</span><span class="tag">建议用时：30分钟</span></div></div>
+        <div class="exam-module"><div class="em-header"><div class="em-icon xingce">📊</div><h3>资料分析</h3></div><div class="em-detail">考察数据分析和计算能力，主要涉及统计图表、文字资料的分析和计算。<br><span class="tag">题量：15-20题</span><span class="tag">建议用时：20分钟</span></div></div>
+        <div class="exam-module"><div class="em-header"><div class="em-icon xingce">🌐</div><h3>常识判断</h3></div><div class="em-detail">考察政治、经济、法律、历史、地理、科技等常识。<br><span class="tag">题量：15-20题</span><span class="tag">建议用时：10分钟</span></div></div>
+      </div>
+    </div>
+    <div id="examTab-shenlun" class="tab-content">
+      <div class="exam-grid">
+        <div class="exam-module"><div class="em-header"><div class="em-icon shenlun">📝</div><h3>归纳概括</h3></div><div class="em-detail">要求考生准确理解材料，归纳概括主要内容。考察信息提取和概括能力。<br><span class="tag">分值：15-20分</span></div></div>
+        <div class="exam-module"><div class="em-header"><div class="em-icon shenlun">🔍</div><h3>综合分析</h3></div><div class="em-detail">对给定材料中的观点、问题进行分析，要求观点明确、分析透彻。<br><span class="tag">分值：15-20分</span></div></div>
+        <div class="exam-module"><div class="em-header"><div class="em-icon shenlun">💡</div><h3>提出对策</h3></div><div class="em-detail">针对材料中反映的问题，提出切实可行的解决措施和建议。<br><span class="tag">分值：15-20分</span></div></div>
+        <div class="exam-module"><div class="em-header"><div class="em-icon shenlun">✍️</div><h3>大作文</h3></div><div class="em-detail">根据给定主题或材料，撰写800-1200字的议论文。考察综合写作能力。<br><span class="tag">分值：40-50分</span></div></div>
+      </div>
+    </div>
+    <div id="examTab-interview" class="tab-content">
+      <div class="exam-grid">
+        <div class="exam-module"><div class="em-header"><div class="em-icon shenlun">🎯</div><h3>结构化面试</h3></div><div class="em-detail">最常见的形式，所有考生回答相同问题，通常4-5题，用时20-25分钟。<br><span class="tag">常见题型：综合分析、计划组织、应急应变、人际关系</span></div></div>
+        <div class="exam-module"><div class="em-header"><div class="em-icon shenlun">👥</div><h3>无领导小组</h3></div><div class="em-detail">考生分组讨论，考官观察表现。考察团队协作、沟通表达、组织协调能力。<br><span class="tag">流程：个人陈述→自由讨论→总结陈词</span></div></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ========== 页面：智能规划 ========== -->
+<div id="page-plan" class="page-section">
+  <div class="page-container">
+    <div class="page-header">
+      <h1><span>📋 智能规划</span></h1>
+      <p>AI智能分析，为你量身定制备考方案</p>
+    </div>
+    <div class="plan-form">
+      <div class="card">
+        <h3 style="margin-bottom:16px">📝 填写基本信息</h3>
+        <div class="form-row">
+          <div class="form-group"><label>考试类型</label><select id="planExamType"><option value="国考">国考</option><option value="省考" selected>省考</option><option value="选调生">选调生</option></select></div>
+          <div class="form-group"><label>备考周期</label><select id="planWeeks"><option value="4">1个月</option><option value="8">2个月</option><option value="12" selected>3个月</option><option value="16">4个月</option><option value="24">6个月</option></select></div>
+        </div>
+        <div class="form-row">
+          <div class="form-group"><label>每日学习时长</label><select id="planHours"><option value="2">2小时</option><option value="4" selected>4小时</option><option value="6">6小时</option><option value="8">8小时+</option></select></div>
+          <div class="form-group"><label>基础水平</label><select id="planLevel"><option value="零基础" selected>零基础</option><option value="有一定基础">有一定基础</option><option value="基础较好">基础较好</option></select></div>
+        </div>
+        <div class="form-group"><label>薄弱模块</label><select id="planWeak"><option value="数量关系">数量关系</option><option value="判断推理">判断推理</option><option value="言语理解">言语理解</option><option value="资料分析">资料分析</option><option value="申论">申论</option></select></div>
+        <button class="btn-primary" onclick="generatePlan()" style="width:100%;margin-top:8px">🤖 AI生成学习计划</button>
+      </div>
+      <div class="plan-result" id="planResult">
+        <div class="card">
+          <h3 style="margin-bottom:12px">📋 你的专属学习计划</h3>
+          <div class="plan-content" id="planContent"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ========== 页面：学习资料 ========== -->
+<div id="page-resource" class="page-section">
+  <div class="page-container">
+    <div class="page-header">
+      <h1><span>📖 学习资料</span></h1>
+      <p>精选学习资源，备考资料一站获取</p>
+    </div>
+    <div class="resource-grid">
+      <div class="resource-card"><div class="rc-icon">📚</div><h3>粉笔公考</h3><p>国内最大的公考刷题平台，海量题库，智能组卷，详细解析。</p><button class="rc-link" onclick="window.open('https://www.fenbi.com','_blank')">访问网站</button></div>
+      <div class="resource-card"><div class="rc-icon">📖</div><h3>中公教育</h3><p>专业公考培训机构，提供教材、网课、面授等全方位服务。</p><button class="rc-link" onclick="window.open('https://www.offcn.com','_blank')">访问网站</button></div>
+      <div class="resource-card"><div class="rc-icon">📝</div><h3>华图教育</h3><p>知名公考培训机构，题库丰富，名师直播课性价比高。</p><button class="rc-link" onclick="window.open('https://www.huatu.com','_blank')">访问网站</button></div>
+      <div class="resource-card"><div class="rc-icon">🏛️</div><h3>国家公务员局</h3><p>官方发布的招考公告、职位表、报名入口、成绩查询等权威信息。</p><button class="rc-link" onclick="window.open('http://www.scs.gov.cn','_blank')">访问网站</button></div>
+      <div class="resource-card"><div class="rc-icon">📰</div><h3>人民日报评论</h3><p>学习申论写作的必读栏目，积累规范表达和官方论述。</p><button class="rc-link" onclick="window.open('https://www.people.com.cn','_blank')">访问网站</button></div>
+      <div class="resource-card"><div class="rc-icon">🌾</div><h3>半月谈</h3><p>时政热点深度解读，积累申论素材，提升政治素养。</p><button class="rc-link" onclick="window.open('https://www.banyuetan.org','_blank')">访问网站</button></div>
+      <div class="resource-card"><div class="rc-icon">📖</div><h3>学习强国</h3><p>权威学习平台，涵盖时政、理论、党史等内容，公考备考必备。</p><button class="rc-link" onclick="window.open('https://www.xuexi.cn','_blank')">访问网站</button></div>
+    </div>
+
+    <div style="margin-top:32px">
+      <div class="section-title"><span class="icon">🤖</span> AI批改</div>
+      <div class="grading-section">
+        <h3>📝 AI智能批改</h3>
+        <div class="form-group"><label>批改类型</label><select id="gradingType"><option value="xingce">行测答题</option><option value="shenlun">申论文章</option><option value="interview">面试回答</option></select></div>
+        <div class="form-group"><label>粘贴你的答题内容</label><textarea id="gradingContent" placeholder="请粘贴需要批改的内容..." style="min-height:150px"></textarea></div>
+        <button class="btn-primary" onclick="aiGrading()">🤖 开始批改</button>
+        <div class="grading-result" id="gradingResult"></div>
+        <div style="margin-top:16px">
+          <h4 style="font-size:14px;margin-bottom:8px;color:var(--text2)">📋 批改历史</h4>
+          <div class="grading-history" id="gradingHistory"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ========== 页面：时政推送 ========== -->
+<div id="page-news" class="page-section">
+  <div class="page-container">
+    <div class="page-header">
+      <h1><span>📰 时政推送</span></h1>
+      <p>实时时政热点，助力申论备考</p>
+    </div>
+    <div class="news-filter" id="newsFilter">
+      <button class="active" onclick="filterNews('all',this)">全部</button>
+      <button onclick="filterNews('policy',this)">政策法规</button>
+      <button onclick="filterNews('hot',this)">热点事件</button>
+      <button onclick="filterNews('economy',this)">经济民生</button>
+      <button onclick="filterNews('law',this)">法治建设</button>
+    </div>
+    <div class="news-grid" id="newsGrid"></div>
+  </div>
+</div>
+
+<!-- ========== 页面：答题技巧 ========== -->
+<div id="page-tips" class="page-section">
+  <div class="page-container">
+    <div class="page-header">
+      <h1><span>💡 答题技巧</span></h1>
+      <p>掌握高效答题方法，提高做题速度和准确率</p>
+    </div>
+    <div class="tips-grid">
+      <div class="tip-card"><div class="tip-num">1</div><h3>先易后难</h3><p>行测题量大时间紧，建议先做擅长的模块，把难题放最后。遇到不会的题目果断跳过，不要恋战。</p><div class="tip-example">💡 建议顺序：资料分析→言语理解→判断推理→常识判断→数量关系</div></div>
+      <div class="tip-card"><div class="tip-num">2</div><h3>排除法</h3><p>选择题中，先排除明显错误的选项，提高正确率。尤其适用于常识判断和逻辑推理题。</p><div class="tip-example">💡 排除法通常可将4选1变为2选1，正确率提升50%</div></div>
+      <div class="tip-card"><div class="tip-num">3</div><h3>时间分配</h3><p>合理分配各模块时间，建议每模块不超过规定时间。预留5分钟涂答题卡。</p><div class="tip-example">💡 行测120分钟：资料25min+言语30min+判断30min+常识10min+数量15min+涂卡10min</div></div>
+      <div class="tip-card"><div class="tip-num">4</div><h3>申论技巧</h3><p>先看题目再读材料，带着问题阅读效率更高。答案要点尽量用原文关键词，分条作答。</p><div class="tip-example">💡 申论作答原则：问什么答什么，材料为王，条理清晰</div></div>
+      <div class="tip-card"><div class="tip-num">5</div><h3>资料分析速算</h3><p>掌握截位直除、特征数字法等速算技巧，避免精算。注意单位换算和百分点的区分。</p><div class="tip-example">💡 常用速算：截位法、估算法、特值法、化同法</div></div>
+      <div class="tip-card"><div class="tip-num">6</div><h3>言语理解</h3><p>选词填空注意上下文逻辑关系，片段阅读抓住主旨句和关键词。注意转折、递进、因果等关联词。</p><div class="tip-example">💡 常见逻辑关系：转折(但/却)、递进(更/甚至)、因果(因为/所以)</div></div>
+    </div>
+  </div>
+</div>
+
+<!-- ========== 页面：面试准备 ========== -->
+<div id="page-interview" class="page-section">
+  <div class="page-container">
+    <div class="page-header">
+      <h1><span>🎤 面试准备</span></h1>
+      <p>结构化面试真题练习，掌握答题思路</p>
+    </div>
+    <div class="interview-grid" id="interviewGrid"></div>
+  </div>
+</div>
+
+<!-- ========== 页面：学习计划 ========== -->
+<div id="page-schedule" class="page-section">
+  <div class="page-container">
+    <div class="page-header">
+      <h1><span>📅 学习计划</span></h1>
+      <p>每周学习任务管理，跟踪你的备考进度</p>
+    </div>
+    <div class="stats-bar" id="scheduleStats"><div class="stat-card"><div class="num" id="totalTasks">0</div><div class="label">总任务</div></div><div class="stat-card"><div class="num" id="completedTasks">0</div><div class="label">已完成</div></div><div class="stat-card"><div class="num" id="completionRate">0%</div><div class="label">完成率</div></div></div>
+    <div class="schedule-header">
+      <div class="week-nav">
+        <button onclick="changeWeek(-1)">◀</button>
+        <span id="weekLabel">第1周</span>
+        <button onclick="changeWeek(1)">▶</button>
+      </div>
+      <span class="phase-badge foundation" id="phaseBadge">基础阶段</span>
+    </div>
+    <div class="day-cards" id="dayCards"></div>
+  </div>
+</div>
+
+<!-- ========== 页面：个人中心 ========== -->
+<div id="page-profile" class="page-section">
+  <div class="page-container">
+    <div class="page-header">
+      <h1><span>👤 个人中心</span></h1>
+      <p>管理你的个人信息和学习数据</p>
+    </div>
+    <div class="profile-grid">
+      <div class="profile-card">
+        <div class="profile-avatar"><div class="avatar-circle">👤</div><div class="name" id="profileName">考公学子</div><div class="sub">🏆 持续学习，终将上岸</div></div>
+        <div class="form-group"><label>昵称</label><input type="text" id="editName" value="考公学子"></div>
+        <div class="form-group"><label>目标考试</label><select id="editExam"><option value="国考">国考</option><option value="省考" selected>省考</option><option value="选调生">选调生</option></select></div>
+        <button class="btn-primary" onclick="saveProfile()" style="width:100%">💾 保存设置</button>
+      </div>
+      <div class="profile-card ai-config">
+        <h3><span class="icon">🤖</span> AI配置</h3>
+        <div class="config-item"><span class="label">AI平台</span><select id="aiPlatform" onchange="onPlatformChange()"><option value="doubao">豆包（火山引擎）</option><option value="qwen">通义千问（阿里云）</option><option value="deepseek">DeepSeek</option><option value="openai">OpenAI / 兼容接口</option><option value="custom">自定义接口</option></select></div>
+        <div class="config-item" id="customUrlGroup" style="display:none"><span class="label">自定义API地址</span><input type="text" id="aiCustomUrl" placeholder="https://..."></div>
+        <div class="config-item"><span class="label">模型选择</span><select id="aiModel"></select></div>
+        <div class="config-item" id="customModelGroup" style="display:none"><span class="label">自定义模型名</span><input type="text" id="aiCustomModel" placeholder="输入模型名称"></div>
+        <div class="config-item"><span class="label">API Key</span><input type="password" id="aiApiKey" placeholder="输入API Key"></div>
+        <div class="config-item" style="flex-wrap:wrap;gap:8px"><span class="label">状态</span><span id="aiStatus" style="font-size:12px;color:var(--text2)">⚪ 未配置</span></div>
+        <div style="display:flex;gap:8px;margin-top:8px">
+          <button class="test-btn" onclick="testAIConnection()">🔌 测试连接</button>
+          <button class="test-btn" onclick="saveAIConfig()" style="background:var(--gradient)">💾 保存配置</button>
+        </div>
+        <div class="test-result" id="aiTestResult"></div>
+      </div>
+      <div class="profile-card" style="grid-column:1/-1">
+        <h3><span class="icon">📕</span> 错题本</h3>
+        <div class="error-book-stats"><div class="eb-stat"><div class="num" id="errorTotal">0</div><div class="label">总错题</div></div><div class="eb-stat"><div class="num" id="errorMastered">0</div><div class="label">已掌握</div></div><div class="eb-stat"><div class="num" id="errorPending">0</div><div class="label">待复习</div></div></div>
+        <div class="error-filter" id="errorFilter">
+          <button class="active" onclick="filterErrors('all',this)">全部</button>
+          <button onclick="filterErrors('pending',this)">待复习</button>
+          <button onclick="filterErrors('mastered',this)">已掌握</button>
+        </div>
+        <div id="errorBookList"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ========== 页面：社区 ========== -->
+<div id="page-community" class="page-section">
+  <div class="page-container">
+    <div class="page-header">
+      <h1><span>💬 社区</span></h1>
+      <p>和考友们一起交流学习，分享经验</p>
+    </div>
+    <div class="community-toolbar">
+      <button class="create-btn" onclick="toggleCreatePost()">✏️ 发布帖子</button>
+      <div class="search-box">
+        <input type="text" id="searchPost" placeholder="搜索帖子..." oninput="searchPosts()">
+        <button onclick="searchPosts()">🔍</button>
+      </div>
+    </div>
+    <div class="create-post-form card" id="createPostForm">
+      <h3 style="margin-bottom:12px">✏️ 发布新帖</h3>
+      <div class="form-group"><label>标题</label><input type="text" id="postTitle" placeholder="输入帖子标题"></div>
+      <div class="form-group"><label>分类</label><select id="postCategory"><option value="xingce">行测</option><option value="shenlun">申论</option><option value="interview">面试</option><option value="exam">考试资讯</option><option value="study">学习心得</option></select></div>
+      <div class="form-group"><label>内容</label><textarea id="postContent" placeholder="分享你的经验、问题或心得..." style="min-height:120px"></textarea></div>
+      <div class="form-group"><label>标签（逗号分隔）</label><input type="text" id="postTags" placeholder="如：行测,数量关系,解题技巧"></div>
+      <button class="btn-primary" onclick="createPost()">📤 发布</button>
+    </div>
+    <div id="postList"></div>
+  </div>
+</div>
+
+<!-- ========== 模态框 ========== -->
+<div class="modal-overlay" id="modalOverlay" onclick="if(event.target===this)closeModal()">
+  <div class="modal-content" id="modalContent"></div>
+</div>
+
+<!-- ========== 页脚 ========== -->
+<div class="footer">© 2026 AI考公规划老师 · 智能备考助手</div>
+
+<script>
+/* =============================================
+ * AI考公规划老师 - 合并SPA脚本
+ * ============================================= */
+
+// ==================== 全局工具 ====================
+var currentPage = 'home';
+
+function showToast(msg, type) {
+  var t = document.getElementById('toast');
+  t.textContent = msg;
+  t.className = 'toast ' + (type||'');
+  setTimeout(function(){t.className='toast';},10);
+  setTimeout(function(){t.className='toast';},3000);
+}
+
+function showModal(html) {
+  document.getElementById('modalContent').innerHTML = html;
+  document.getElementById('modalOverlay').classList.add('show');
+}
+
+function closeModal() {
+  document.getElementById('modalOverlay').classList.remove('show');
+}
+
+// ==================== 页面切换 ====================
+function showPage(page) {
+  // 隐藏所有页面
+  var sections = document.querySelectorAll('.page-section');
+  for (var i = 0; i < sections.length; i++) {
+    sections[i].classList.remove('active');
+  }
+  // 显示目标页面
+  var target = document.getElementById('page-' + page);
+  if (target) {
+    target.classList.add('active');
+  }
+  // 更新导航高亮
+  var links = document.querySelectorAll('.nav-links a');
+  for (var i = 0; i < links.length; i++) {
+    links[i].classList.remove('active');
+    if (links[i].getAttribute('data-page') === page) {
+      links[i].classList.add('active');
+    }
+  }
+  currentPage = page;
+  // 滚动到顶部
+  window.scrollTo({top:0,behavior:'smooth'});
+  // 初始化各页面
+  if (page === 'home') initHome();
+  if (page === 'news') renderNews();
+  if (page === 'interview') renderInterviewQuestions();
+  if (page === 'schedule') renderSchedule();
+  if (page === 'profile') initProfile();
+  if (page === 'community') renderPosts();
+  if (page === 'resource') loadGradingHistory();
+}
+
+// ==================== 主题切换 ====================
+function toggleTheme() {
+  var html = document.documentElement;
+  var btn = document.getElementById('themeBtn');
+  if (html.getAttribute('data-theme') === 'light') {
+    html.removeAttribute('data-theme');
+    btn.textContent = '🌙';
+    localStorage.setItem('kaogong_theme','dark');
+  } else {
+    html.setAttribute('data-theme','light');
+    btn.textContent = '☀️';
+    localStorage.setItem('kaogong_theme','light');
+  }
+}
+
+// ==================== 首页 ====================
+function initHome() {
+  createStars();
+  animateCounter('statUsers', 12800, 3000);
+  animateCounter('statPlans', 5600, 3000);
+  animateCounter('statRate', 76, 3000, true);
+}
+function createStars() {
+  var container = document.getElementById('starsContainer');
+  if (!container || container.querySelectorAll('.star').length > 0) return;
+  container.innerHTML = '';
+  for (var i = 0; i < 150; i++) {
+    var star = document.createElement('div');
+    star.className = 'star';
+    var size = Math.random() * 3 + 1;
+    star.style.cssText = 'width:'+size+'px;height:'+size+'px;left:'+Math.random()*100+'%;top:'+Math.random()*100+'%;--duration:'+(2+Math.random()*3)+'s;animation-delay:'+Math.random()*3+'s';
+    container.appendChild(star);
+  }
+}
+function animateCounter(id, target, duration, isPercent) {
+  var el = document.getElementById(id);
+  if (!el) return;
+  var start = 0;
+  var step = target / (duration / 16);
+  function update() {
+    start += step;
+    if (start >= target) {
+      el.textContent = isPercent ? target + '%' : target.toLocaleString();
+      return;
+    }
+    el.textContent = isPercent ? Math.floor(start) + '%' : Math.floor(start).toLocaleString();
+    requestAnimationFrame(update);
+  }
+  update();
+}
+
+// ==================== 入门科普 ====================
+// (纯静态内容，无额外JS)
+
+// ==================== 选岗辅助 ====================
+function analyzePosition() {
+  var edu = document.getElementById('posEducation').value;
+  var major = document.getElementById('posMajor').value;
+  var politics = document.getElementById('posPolitics').value;
+  var exp = document.getElementById('posExperience').value;
+  var region = document.getElementById('posRegion').value;
+  var result = document.getElementById('posResult');
+  result.classList.add('show');
+  var score = 60;
+  var type = '县乡级岗位';
+  var competition = '中等';
+  var suggested = region;
+  var focus = '行测基础+申论';
+  if (edu === '硕士' || edu === '博士') { score += 15; type = '省市级岗位'; competition = '较高'; focus = '申论深度+行测速度'; }
+  if (major !== '不限') { score += 10; }
+  if (politics === '党员') { score += 10; type = '党委部门岗位'; }
+  if (exp !== '不限') { score += 10; competition = '较低'; }
+  if (region === '北京' || region === '上海') { score -= 5; competition = '激烈'; }
+  if (region === '不限') { suggested = '二三线城市或基层岗位'; }
+  document.getElementById('posType').textContent = type;
+  document.getElementById('posCompetition').textContent = competition;
+  document.getElementById('posSuggested').textContent = suggested;
+  document.getElementById('posFocus').textContent = focus;
+  document.getElementById('posScore').textContent = score + '分 (推荐报考)';
+  showToast('✅ 分析完成！', 'success');
+}
+
+// ==================== 考试内容 ====================
+function switchExamTab(tab, btn) {
+  var parent = btn.parentElement;
+  var btns = parent.querySelectorAll('.tab-btn');
+  for (var i = 0; i < btns.length; i++) btns[i].classList.remove('active');
+  btn.classList.add('active');
+  var contents = parent.parentElement.querySelectorAll('.tab-content');
+  for (var i = 0; i < contents.length; i++) contents[i].classList.remove('active');
+  document.getElementById('examTab-' + tab).classList.add('active');
+}
+
+// ==================== AI服务模块 ====================
+(function(global) {
+  'use strict';
+  var STORAGE_KEY = 'kaogong_ai_config';
+  var PLATFORMS = {
+    doubao: { name: '豆包（火山引擎）', baseUrl: 'https://ark.cn-beijing.volces.com/api/v3', models: [{ id: 'doubao-3.5-lite:4k', name: '豆包 3.5 Lite 4k（便宜快速）' },{ id: 'doubao-3.5-pro:4k', name: '豆包 3.5 Pro 4k（效果更好）' },{ id: 'doubao-3.5-pro:32k', name: '豆包 3.5 Pro 32k（长文本）' },{ id: 'doubao-4:32k', name: '豆包 4 32k（旗舰模型）' },{ id: 'custom-endpoint', name: '自定义接入点名称' }], defaultModel: 'doubao-3.5-lite:4k' },
+    qwen: { name: '通义千问（阿里云）', baseUrl: 'https://dashscope.aliyuncs.com/compatible-mode/v1', models: [{ id: 'qwen-turbo', name: '通义千问 turbo（快速）' },{ id: 'qwen-plus', name: '通义千问 plus（效果好）' },{ id: 'qwen-long', name: '通义千问 long（长文本）' }], defaultModel: 'qwen-turbo' },
+    deepseek: { name: 'DeepSeek', baseUrl: 'https://api.deepseek.com/v1', models: [{ id: 'deepseek-chat', name: 'DeepSeek Chat' },{ id: 'deepseek-reasoner', name: 'DeepSeek R1（推理模型）' },{ id: 'deepseek-v4', name: 'DeepSeek V4' }], defaultModel: 'deepseek-chat' },
+    openai: { name: 'OpenAI / 兼容接口', baseUrl: 'https://api.openai.com/v1', models: [{ id: 'gpt-4o-mini', name: 'GPT-4o mini' },{ id: 'gpt-4o', name: 'GPT-4o' },{ id: 'gpt-3.5-turbo', name: 'GPT-3.5 Turbo' }], defaultModel: 'gpt-4o-mini' },
+    custom: { name: '自定义接口', baseUrl: '', models: [{ id: 'custom-model', name: '自定义模型' }], defaultModel: 'custom-model' }
+  };
+  var SYSTEM_PROMPTS = {
+    default: '你是一名专业的公务员考试辅导老师，拥有丰富的教学经验。你的名字叫"AI考公规划老师"。请用专业、耐心、鼓励的语气回答问题。回答要条理清晰，实用性强。',
+    grading_xingce: '你是一名专业的行测辅导老师。请对用户提交的答题进行批改，给出详细的分析和改进建议。输出格式：先给出得分（满分100分），然后分点说明错误原因、正确思路、知识点总结、改进建议。语言要专业但易懂，鼓励为主。',
+    grading_shenlun: '你是一名专业的申论辅导老师。请对用户提交的申论文章进行批改，给出详细的分析和改进建议。输出格式：先给出得分（满分100分），然后从立意、结构、论据、语言四个方面分析，最后给出修改建议和参考框架。语言要专业，鼓励为主。',
+    grading_interview: '你是一名专业的公务员面试辅导老师。请对用户的面试回答进行点评，给出详细的分析和改进建议。输出格式：先给出得分（满分100分），然后从内容、逻辑、表达、形象四个方面分析，最后给出改进建议和参考答题思路。语言要专业，鼓励为主。',
+    study_plan: '你是一名专业的考公规划师。请根据用户的个人情况（备考时长、每日学习时间、薄弱模块、考试类型），制定一份详细、科学的学习计划。计划要分阶段、分模块，每周有明确目标，每天有具体任务。输出要结构化，便于阅读。'
+  };
+  function getConfig() { var saved = localStorage.getItem(STORAGE_KEY); if(saved){try{return JSON.parse(saved);}catch(e){}} return { platform:'doubao', apiKey:'', model:'doubao-3.5-lite:4k', customBaseUrl:'', customModel:'', enabled:false }; }
+  function saveConfig(config) { localStorage.setItem(STORAGE_KEY, JSON.stringify(config)); }
+  function isAIEnabled() { var c = getConfig(); return c.enabled && c.apiKey && c.apiKey.length > 0; }
+  function callAI(messages, options) {
+    options = options || {};
+    var config = getConfig();
+    if (!isAIEnabled()) return Promise.reject(new Error('AI未启用，请先在设置中配置API Key'));
+    var platform = PLATFORMS[config.platform];
+    if (!platform) return Promise.reject(new Error('不支持的AI平台'));
+    var baseUrl = config.platform === 'custom' ? config.customBaseUrl : platform.baseUrl;
+    var model = config.platform === 'custom' ? config.customModel : config.model;
+    if (!baseUrl) return Promise.reject(new Error('请配置API地址'));
+    var systemPrompt = options.systemPrompt || SYSTEM_PROMPTS.default;
+    var requestMessages = [{ role:'system', content:systemPrompt }].concat(messages);
+    var body = { model:model, messages:requestMessages, temperature:options.temperature||0.7, max_tokens:options.maxTokens||2000 };
+    return fetch(baseUrl + '/chat/completions', {
+      method:'POST', headers:{ 'Content-Type':'application/json', 'Authorization':'Bearer '+config.apiKey }, body:JSON.stringify(body)
+    }).then(function(r){ if(!r.ok) return r.text().then(function(t){throw new Error('API请求失败('+r.status+')：'+t);}); return r.json(); })
+    .then(function(d){ if(d.choices&&d.choices[0]&&d.choices[0].message) return d.choices[0].message.content; throw new Error('API返回格式异常'); });
+  }
+  function chat(userMessage, systemType) { return callAI([{role:'user',content:userMessage}],{systemPrompt:systemType?SYSTEM_PROMPTS[systemType]:SYSTEM_PROMPTS.default}); }
+  function gradeAnswer(type, content) {
+    var promptType, intro;
+    switch(type){
+      case 'xingce': promptType='grading_xingce'; intro='请批改以下行测答题：\n\n'; break;
+      case 'shenlun': promptType='grading_shenlun'; intro='请批改以下申论文章：\n\n'; break;
+      case 'interview': promptType='grading_interview'; intro='请点评以下面试回答：\n\n'; break;
+      default: promptType='default'; intro='请批改以下内容：\n\n';
+    }
+    return callAI([{role:'user',content:intro+content}],{systemPrompt:SYSTEM_PROMPTS[promptType]});
+  }
+  function generatePlanAI(userInfo) {
+    var info = '用户情况：\n- 考试类型：'+(userInfo.examType||'省考')+'\n- 备考周期：'+(userInfo.weeks||12)+'周\n- 每日学习时长：'+(userInfo.hours||4)+'小时\n- 薄弱模块：'+(userInfo.weakModules||'数量关系')+'\n- 基础水平：'+(userInfo.level||'零基础')+'\n\n请为该考生制定详细学习计划。';
+    return callAI([{role:'user',content:info}],{systemPrompt:SYSTEM_PROMPTS.study_plan,maxTokens:4000});
+  }
+  function markdownToHtml(text) {
+    if (!text) return '';
+    var html = text.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+    html = html.replace(/^### (.+)$/gm,'<h4 style="font-size:15px;font-weight:700;margin:12px 0 8px;color:var(--text);">$1</h4>');
+    html = html.replace(/^## (.+)$/gm,'<h3 style="font-size:17px;font-weight:700;margin:16px 0 10px;color:var(--p);">$1</h3>');
+    html = html.replace(/^# (.+)$/gm,'<h2 style="font-size:19px;font-weight:800;margin:20px 0 12px;color:var(--p);">$1</h2>');
+    html = html.replace(/\*\*(.+?)\*\*/g,'<strong>$1</strong>');
+    html = html.replace(/\*(.+?)\*/g,'<em>$1</em>');
+    html = html.replace(/^- (.+)$/gm,'<li style="margin:4px 0;">$1</li>');
+    html = html.replace(/^(\d+)\. (.+)$/gm,'<li style="margin:4px 0;">$2</li>');
+    html = html.replace(/\n\n/g,'</p><p style="margin:8px 0;">');
+    html = html.replace(/\n/g,'<br>');
+    return '<p style="margin:8px 0;">'+html+'</p>';
+  }
+  global.KaoGongAI = { PLATFORMS:PLATFORMS, SYSTEM_PROMPTS:SYSTEM_PROMPTS, getConfig:getConfig, saveConfig:saveConfig, isAIEnabled:isAIEnabled, callAI:callAI, chat:chat, gradeAnswer:gradeAnswer, generatePlan:generatePlanAI, markdownToHtml:markdownToHtml };
+})(window);
+
+// ==================== 智能规划 ====================
+function generatePlan() {
+  var examType = document.getElementById('planExamType').value;
+  var weeks = document.getElementById('planWeeks').value;
+  var hours = document.getElementById('planHours').value;
+  var level = document.getElementById('planLevel').value;
+  var weak = document.getElementById('planWeak').value;
+  var resultDiv = document.getElementById('planResult');
+  var contentDiv = document.getElementById('planContent');
+  resultDiv.classList.add('show');
+  contentDiv.innerHTML = '<p style="color:var(--text2);text-align:center">🤖 AI正在生成学习计划，请稍候...</p>';
+  if (window.KaoGongAI && KaoGongAI.isAIEnabled()) {
+    KaoGongAI.generatePlanAI({ examType:examType, weeks:parseInt(weeks), hours:parseInt(hours), level:level, weakModules:weak })
+      .then(function(text) { contentDiv.innerHTML = KaoGongAI.markdownToHtml(text); })
+      .catch(function(err) { contentDiv.innerHTML = '<p style="color:#f44336">❌ '+err.message+'</p>'; });
+  } else {
+    // 离线模式：生成模拟计划
+    var plan = generateLocalPlan(examType, parseInt(weeks), parseInt(hours), level, weak);
+    contentDiv.innerHTML = plan;
+    showToast('✅ 学习计划已生成（离线模式）', 'success');
+  }
+}
+function generateLocalPlan(examType, weeks, hours, level, weak) {
+  var phases = [
+    { name:'📖 基础学习阶段', duration:Math.ceil(weeks*0.4), tasks:['系统学习行测各模块基础知识','每天定量刷题巩固','申论入门：了解题型和评分标准','积累时政热点素材'] },
+    { name:'⚡ 强化提升阶段', duration:Math.ceil(weeks*0.3), tasks:['针对薄弱模块专项突破','每周完成2-3套行测真题','申论每周练习3-4篇','整理错题本，定期复习'] },
+    { name:'🎯 真题冲刺阶段', duration:Math.ceil(weeks*0.2), tasks:['刷近5年真题，严格计时','模拟真实考试环境','申论大作文专项训练','查漏补缺，重点突破'] },
+    { name:'🏁 考前冲刺阶段', duration:weeks - Math.ceil(weeks*0.4) - Math.ceil(weeks*0.3) - Math.ceil(weeks*0.2), tasks:['回顾错题本','保持做题手感','调整作息和心态','准备考试用品'] }
+  ];
+  var html = '<div style="background:var(--bg);border-radius:12px;padding:20px">';
+  html += '<p style="font-size:14px;color:var(--text2);margin-bottom:16px">📌 考试类型：'+examType+' | 备考周期：'+weeks+'周 | 每日学习：'+hours+'小时 | 基础：'+level+' | 薄弱模块：'+weak+'</p>';
+  for (var p = 0; p < phases.length; p++) {
+    if (phases[p].duration <= 0) continue;
+    html += '<div style="margin-bottom:16px;padding:16px;border-radius:10px;background:var(--card);border:1px solid var(--border)">';
+    html += '<h4 style="color:var(--p);margin-bottom:8px;font-size:16px">'+phases[p].name+' <span style="font-size:13px;color:var(--text2);font-weight:400">（约'+phases[p].duration+'周）</span></h4>';
+    html += '<ul style="list-style:none;padding:0">';
+    for (var t = 0; t < phases[p].tasks.length; t++) {
+      html += '<li style="padding:4px 0;font-size:14px;color:var(--text2)">✅ '+phases[p].tasks[t]+'</li>';
+    }
+    html += '</ul></div>';
+  }
+  html += '<div style="margin-top:16px;padding:16px;border-radius:10px;background:rgba(108,99,255,0.08);border:1px solid rgba(108,99,255,0.2)">';
+  html += '<p style="font-size:14px;color:var(--text2)">💡 <strong style="color:var(--p)">建议：</strong>每天坚持学习'+hours+'小时，周末适当增加学习时间。每周日进行本周学习总结，调整下周计划。</p>';
+  html += '</div></div>';
+  return html;
+}
+
+// ==================== 学习资料 - AI批改 ====================
+function aiGrading() {
+  var type = document.getElementById('gradingType').value;
+  var content = document.getElementById('gradingContent').value.trim();
+  if (!content) { showToast('⚠️ 请输入需要批改的内容','warning'); return; }
+  var resultDiv = document.getElementById('gradingResult');
+  resultDiv.classList.add('show');
+  resultDiv.innerHTML = '<p style="color:var(--text2);text-align:center">🤖 AI正在批改中，请稍候...</p>';
+  if (window.KaoGongAI && KaoGongAI.isAIEnabled()) {
+    KaoGongAI.gradeAnswer(type, content)
+      .then(function(text) {
+        resultDiv.innerHTML = KaoGongAI.markdownToHtml(text);
+        saveGradingHistory(type, content, text);
+      })
+      .catch(function(err) { resultDiv.innerHTML = '<p style="color:#f44336">❌ '+err.message+'</p>'; });
+  } else {
+    // 模拟批改
+    setTimeout(function() {
+      var mockResult = getMockGrading(type, content);
+      resultDiv.innerHTML = mockResult;
+      saveGradingHistory(type, content, mockResult);
+      showToast('✅ 批改完成（离线模式）','success');
+    }, 1000);
+  }
+}
+function getMockGrading(type, content) {
+  var scores = { xingce:'72', shenlun:'68', interview:'75' };
+  var score = scores[type] || '70';
+  var comments = {
+    xingce: '<h4 style="color:var(--p);margin:8px 0">📊 得分：'+score+'分/100分</h4><p style="color:var(--text2);line-height:1.8">✅ <strong>正确的地方：</strong>基础概念掌握较好，计算速度不错。<br>❌ <strong>错误分析：</strong>部分题目审题不仔细，建议多练习关键词定位。<br>📚 <strong>知识点建议：</strong>重点复习排列组合和概率问题。<br>💪 <strong>改进建议：</strong>每天限时训练15道数量关系题，提高速度和准确率。</p>',
+    shenlun: '<h4 style="color:var(--p);margin:8px 0">📊 得分：'+score+'分/100分</h4><p style="color:var(--text2);line-height:1.8">✅ <strong>立意：</strong>主题明确，符合题意。<br>❌ <strong>结构：</strong>段落之间逻辑衔接不够紧密，建议增加过渡句。<br>📚 <strong>论据：</strong>案例不够丰富，建议多积累时政热点和经典事例。<br>💪 <strong>改进建议：</strong>多读范文，学习文章结构和论证方法。</p>',
+    interview: '<h4 style="color:var(--p);margin:8px 0">📊 得分：'+score+'分/100分</h4><p style="color:var(--text2);line-height:1.8">✅ <strong>内容：</strong>观点明确，思路清晰。<br>❌ <strong>逻辑：</strong>论证过程可以更加深入，建议采用"是什么-为什么-怎么办"框架。<br>📚 <strong>表达：</strong>语言流畅，但可以增加一些亮点表达。<br>💪 <strong>改进建议：</strong>多练习结构化表达，注意控制答题时间。</p>'
+  };
+  return comments[type] || comments.xingce;
+}
+function saveGradingHistory(type, content, result) {
+  var history = JSON.parse(localStorage.getItem('kaogong_grading_history') || '[]');
+  history.unshift({ type:type, content:content.substring(0,50), result:result, time:new Date().toLocaleString() });
+  if (history.length > 50) history = history.slice(0, 50);
+  localStorage.setItem('kaogong_grading_history', JSON.stringify(history));
+  loadGradingHistory();
+}
+function loadGradingHistory() {
+  var history = JSON.parse(localStorage.getItem('kaogong_grading_history') || '[]');
+  var container = document.getElementById('gradingHistory');
+  if (!container) return;
+  if (history.length === 0) { container.innerHTML = '<p style="color:var(--text2);font-size:13px">暂无批改记录</p>'; return; }
+  var html = '';
+  for (var i = 0; i < history.length; i++) {
+    var typeLabel = { xingce:'行测', shenlun:'申论', interview:'面试' };
+    html += '<div class="gh-item" onclick="showGradingResult('+i+')"><span class="gh-type '+history[i].type+'">'+typeLabel[history[i].type]+'</span>'+history[i].content+'... <span style="float:right;font-size:11px;color:var(--text2)">'+history[i].time+'</span></div>';
+  }
+  container.innerHTML = html;
+}
+function showGradingResult(index) {
+  var history = JSON.parse(localStorage.getItem('kaogong_grading_history') || '[]');
+  if (!history[index]) return;
+  var resultDiv = document.getElementById('gradingResult');
+  resultDiv.classList.add('show');
+  resultDiv.innerHTML = history[index].result;
+  resultDiv.scrollIntoView({behavior:'smooth',block:'start'});
+}
+
+// ==================== 时政推送 ====================
+var newsData = [
+  { title:'2026年中央经济工作会议精神解读', date:'2026-07-25', category:'policy', tag:'政策法规', summary:'会议强调要统筹发展和安全，推动经济持续回升向好，加大宏观调控力度...' },
+  { title:'教育部：2026年高考报名人数再创新高', date:'2026-07-22', category:'hot', tag:'热点事件', summary:'据教育部统计，2026年全国高考报名人数达到历史新高，较去年增长...' },
+  { title:'新修订的《中华人民共和国行政复议法》正式实施', date:'2026-07-18', category:'law', tag:'法治建设', summary:'新修订的行政复议法进一步扩大了行政复议范围，优化了复议程序...' },
+  { title:'2026年上半年GDP同比增长5.2%', date:'2026-07-15', category:'economy', tag:'经济民生', summary:'国家统计局发布数据显示，2026年上半年国内生产总值同比增长5.2%...' },
+  { title:'国务院印发《关于推进数字政府建设的指导意见》', date:'2026-07-10', category:'policy', tag:'政策法规', summary:'意见提出到2028年基本建成整体协同、运行高效、服务精准的数字政府...' },
+  { title:'全国生态环境保护大会召开', date:'2026-07-08', category:'hot', tag:'热点事件', summary:'会议强调要深入打好污染防治攻坚战，推动经济社会发展全面绿色转型...' },
+  { title:'最高法发布典型案例：依法惩治网络暴力犯罪', date:'2026-07-05', category:'law', tag:'法治建设', summary:'最高人民法院发布一批依法惩治网络暴力犯罪的典型案例，明确法律适用标准...' },
+  { title:'2026年全国城镇新增就业目标提前完成', date:'2026-07-01', category:'economy', tag:'经济民生', summary:'人社部数据显示，截至6月底，全国城镇新增就业已超额完成全年目标...' },
+  { title:'科技部：我国人工智能核心产业规模突破万亿', date:'2026-06-28', category:'hot', tag:'热点事件', summary:'科技部公布数据显示，2026年我国人工智能核心产业规模已突破1万亿元...' },
+  { title:'《数据安全法实施细则》正式施行', date:'2026-06-25', category:'law', tag:'法治建设', summary:'细则进一步明确了数据分类分级保护制度，强化了重要数据出境安全管理...' },
+  { title:'乡村振兴战略五年规划实施成效显著', date:'2026-06-22', category:'policy', tag:'政策法规', summary:'农业农村部表示，乡村振兴战略五年规划主要指标如期完成，乡村面貌焕然一新...' },
+  { title:'央行宣布下调存款准备金率0.5个百分点', date:'2026-06-20', category:'economy', tag:'经济民生', summary:'中国人民银行决定下调金融机构存款准备金率0.5个百分点，释放长期资金约1万亿元...' }
+];
+function renderNews() {
+  var grid = document.getElementById('newsGrid');
+  if (!grid) return;
+  grid.innerHTML = '';
+  for (var i = 0; i < newsData.length; i++) {
+    var n = newsData[i];
+    grid.innerHTML += '<div class="news-card" onclick="showNewsDetail('+i+')"><span class="news-tag '+n.category+'">'+n.tag+'</span><div class="news-date">📅 '+n.date+'</div><h3>'+n.title+'</h3><p>'+n.summary+'</p></div>';
+  }
+}
+function filterNews(category, btn) {
+  var parent = btn.parentElement;
+  var btns = parent.querySelectorAll('button');
+  for (var i = 0; i < btns.length; i++) btns[i].classList.remove('active');
+  btn.classList.add('active');
+  var grid = document.getElementById('newsGrid');
+  grid.innerHTML = '';
+  for (var i = 0; i < newsData.length; i++) {
+    if (category !== 'all' && newsData[i].category !== category) continue;
+    var n = newsData[i];
+    grid.innerHTML += '<div class="news-card" onclick="showNewsDetail('+i+')"><span class="news-tag '+n.category+'">'+n.tag+'</span><div class="news-date">📅 '+n.date+'</div><h3>'+n.title+'</h3><p>'+n.summary+'</p></div>';
+  }
+}
+function showNewsDetail(index) {
+  var n = newsData[index];
+  var detailHtml = '<h2>'+n.title+'</h2><div style="margin:12px 0;color:var(--text2);font-size:13px">📅 '+n.date+' | 🏷️ '+n.tag+'</div><div style="padding:16px;background:var(--bg);border-radius:8px;line-height:1.8;font-size:14px;color:var(--text2)">';
+  detailHtml += '<p>'+n.summary+'</p><p style="margin-top:12px">🔍 以上内容为时政热点摘要，完整内容请查阅官方发布渠道。建议考生关注人民日报、新华社等官方媒体，及时获取最新时政资讯。</p>';
+  detailHtml += '</div><button class="btn-primary" onclick="closeModal()" style="margin-top:16px;width:100%">关闭</button>';
+  showModal(detailHtml);
+}
+
+// ==================== 面试准备 ====================
+var interviewQuestions = [
+  { type:'comprehensive', typeLabel:'综合分析', question:'习近平总书记强调"江山就是人民，人民就是江山"。请谈谈你对这句话的理解。', answer:'<strong>【观点】</strong>这句话深刻揭示了党和人民血肉相连的关系，体现了以人民为中心的发展思想。<br><strong>【分析】</strong>1.从历史维度看，党的百年奋斗史就是一部与人民同呼吸共命运的历史；2.从现实维度看，新时代的各项工作都要把人民满意度作为根本标准；3.从实践维度看，要始终把人民利益放在首位，解决好群众急难愁盼问题。<br><strong>【升华】</strong>作为公职人员，要时刻牢记为民宗旨，在实际工作中践行这一理念。' },
+  { type:'planning', typeLabel:'计划组织', question:'你单位要组织一次"我为群众办实事"主题实践活动，领导让你负责，你会如何组织？', answer:'<strong>【准备阶段】</strong>1.明确活动主题和目的；2.成立工作小组，制定方案；3.调研群众需求，确定服务内容。<br><strong>【实施阶段】</strong>1.开展政策宣讲、便民服务、环境整治等具体活动；2.做好宣传报道，扩大影响；3.建立群众反馈渠道。<br><strong>【总结阶段】</strong>1.收集群众评价，评估活动效果；2.总结经验做法，形成长效机制；3.向领导汇报并视情况开展后续活动。' },
+  { type:'emergency', typeLabel:'应急应变', question:'你在窗口服务时，一位群众因为材料不齐无法办理业务，情绪激动大声喧哗，你怎么办？', answer:'<strong>【控场】</strong>保持冷静，先安抚群众情绪，将其引导至休息区单独沟通，避免影响其他办事群众。<br><strong>【沟通】</strong>1.耐心倾听群众诉求，表示理解；2.详细解释办理要求，说明缺少的材料；3.提供"容缺受理"或"一次性告知"服务。<br><strong>【解决】</strong>1.如果符合条件，先受理后补材料；2.提供材料清单和模板；3.留下联系方式，方便后续指导。<br><strong>【反思】</strong>建议在窗口显著位置张贴办理指南，优化服务流程。' },
+  { type:'interpersonal', typeLabel:'人际关系', question:'领导交给你一项重要任务，但同事不配合你的工作，你怎么办？', answer:'<strong>【态度】</strong>以工作为重，保持积极沟通的态度。<br><strong>【沟通】</strong>1.主动了解同事不配合的原因；2.如果是任务分工不合理，协调调整；3.如果是沟通方式问题，改进表达方式。<br><strong>【协作】</strong>1.尊重同事的专业意见，寻求共识；2.明确分工，责任到人；3.定期汇报进度，让领导掌握情况。<br><strong>【提升】</strong>加强团队建设，增进同事间的了解和信任。' },
+  { type:'social', typeLabel:'社会现象', question:'当前"考公热"持续升温，你怎么看待这一现象？', answer:'<strong>【现象】</strong>"考公热"反映了当前就业形势下，公务员职业稳定性的吸引力。<br><strong>【分析】</strong>1.积极方面：有利于选拔优秀人才进入公职队伍，提升治理能力；2.消极方面：可能导致人才过度集中在体制内，影响创新创业活力。<br><strong>【对策】</strong>1.优化就业环境，发展多元就业渠道；2.完善公务员选拔机制，注重能力与岗位匹配；3.引导考生理性选择，结合自身优势规划职业发展。<br><strong>【升华】</strong>无论选择何种职业，都要保持积极进取的态度，为国家发展贡献力量。' }
+];
+function renderInterviewQuestions() {
+  var grid = document.getElementById('interviewGrid');
+  if (!grid) return;
+  grid.innerHTML = '';
+  for (var i = 0; i < interviewQuestions.length; i++) {
+    var q = interviewQuestions[i];
+    grid.innerHTML += '<div class="interview-card"><div class="q-header"><span class="q-type '+q.type+'">'+q.typeLabel+'</span></div><h3>问题'+(i+1)+'：'+q.question+'</h3><div class="q-answer" id="qa'+i+'">'+q.answer+'</div><button class="q-btn" onclick="toggleAnswer('+i+')" id="qabtn'+i+'">👁️ 查看答案</button></div>';
+  }
+}
+function toggleAnswer(index) {
+  var answer = document.getElementById('qa'+index);
+  var btn = document.getElementById('qabtn'+index);
+  answer.classList.toggle('show');
+  btn.textContent = answer.classList.contains('show') ? '🙈 收起答案' : '👁️ 查看答案';
+}
+
+// ==================== 学习计划 ====================
+var currentWeek = 1;
+var totalWeeks = 24;
+var defaultTasks = {};
+function initDefaultTasks() {
+  var phases = [
+    { name:'基础阶段', start:1, end:10, tag:'foundation', dayTasks: {} },
+    { name:'强化阶段', start:11, end:17, tag:'enhance', dayTasks: {} },
+    { name:'真题阶段', start:18, end:22, tag:'exam', dayTasks: {} },
+    { name:'冲刺阶段', start:23, end:24, tag:'sprint', dayTasks: {} }
+  ];
+  var weekDays = ['周一','周二','周三','周四','周五','周六','周日'];
+  for (var w = 1; w <= totalWeeks; w++) {
+    var phase = phases[0];
+    for (var p = 0; p < phases.length; p++) {
+      if (w >= phases[p].start && w <= phases[p].end) { phase = phases[p]; break; }
+    }
+    var tasks = [];
+    for (var d = 0; d < 7; d++) {
+      var dayTasks = [];
+      if (d === 5) {
+        dayTasks.push({ text:'📝 模考：行测真题一套', time:'09:00-11:00', type:'mock', done:false });
+        dayTasks.push({ text:'📝 模考：申论真题一套', time:'14:00-16:30', type:'mock', done:false });
+        dayTasks.push({ text:'📊 模考批改与复盘', time:'19:00-21:00', type:'review', done:false });
+      } else if (d === 6) {
+        dayTasks.push({ text:'📚 本周错题复习', time:'09:00-11:00', type:'review', done:false });
+        dayTasks.push({ text:'📖 时政热点积累', time:'14:00-15:00', type:'review', done:false });
+        dayTasks.push({ text:'🎯 制定下周学习计划', time:'20:00-21:00', type:'review', done:false });
+      } else {
+        if (phase.name === '基础阶段' || phase.name === '强化阶段') {
+          dayTasks.push({ text:'📖 '+phase.name+'：行测'+weekDays[d]+'模块学习', time:'09:00-11:00', type:'xingce', done:false });
+          dayTasks.push({ text:'✍️ '+phase.name+'：申论练习', time:'14:00-15:30', type:'shenlun', done:false });
+          dayTasks.push({ text:'📚 刷题巩固（50题）', time:'20:00-21:30', type:'xingce', done:false });
+        } else {
+          dayTasks.push({ text:'📝 '+phase.name+'：行测真题一套', time:'09:00-11:00', type:'mock', done:false });
+          dayTasks.push({ text:'✍️ '+phase.name+'：申论真题练习', time:'14:00-16:00', type:'shenlun', done:false });
+          dayTasks.push({ text:'📊 真题复盘与错题整理', time:'20:00-21:30', type:'review', done:false });
+        }
+      }
+      tasks.push({ day:weekDays[d], tasks:dayTasks });
+    }
+    defaultTasks[w] = tasks;
+  }
+}
+initDefaultTasks();
+function loadTasks(week) {
+  var saved = localStorage.getItem('kaogong_tasks_' + week);
+  if (saved) { try { return JSON.parse(saved); } catch(e) {} }
+  return defaultTasks[week] || generateWeekTasks(week);
+}
+function generateWeekTasks(week) {
+  var weekDays = ['周一','周二','周三','周四','周五','周六','周日'];
+  var tasks = [];
+  for (var d = 0; d < 7; d++) {
+    var dayTasks = [];
+    if (d === 5) { dayTasks.push({text:'📝 模考：行测真题一套',time:'09:00-11:00',type:'mock',done:false}); dayTasks.push({text:'📝 模考：申论真题一套',time:'14:00-16:30',type:'mock',done:false}); dayTasks.push({text:'📊 模考批改与复盘',time:'19:00-21:00',type:'review',done:false}); }
+    else if (d === 6) { dayTasks.push({text:'📚 本周错题复习',time:'09:00-11:00',type:'review',done:false}); dayTasks.push({text:'📖 时政热点积累',time:'14:00-15:00',type:'review',done:false}); dayTasks.push({text:'🎯 制定下周学习计划',time:'20:00-21:00',type:'review',done:false}); }
+    else { dayTasks.push({text:'📖 第'+week+'周学习任务',time:'09:00-11:00',type:'xingce',done:false}); dayTasks.push({text:'✍️ 申论练习',time:'14:00-15:30',type:'shenlun',done:false}); dayTasks.push({text:'📚 刷题巩固',time:'20:00-21:30',type:'xingce',done:false}); }
+    tasks.push({day:weekDays[d], tasks:dayTasks});
+  }
+  return tasks;
+}
+function saveTasks(week, tasks) {
+  localStorage.setItem('kaogong_tasks_' + week, JSON.stringify(tasks));
+  updateStats();
+}
+function renderSchedule() {
+  var tasks = loadTasks(currentWeek);
+  var container = document.getElementById('dayCards');
+  if (!container) return;
+  document.getElementById('weekLabel').textContent = '第' + currentWeek + '周';
+  var phase = getPhase(currentWeek);
+  var badge = document.getElementById('phaseBadge');
+  badge.textContent = phase.name;
+  badge.className = 'phase-badge ' + phase.tag;
+  container.innerHTML = '';
+  for (var d = 0; d < tasks.length; d++) {
+    var day = tasks[d];
+    var dayTag = 'weekday';
+    if (d === 5) dayTag = 'mock-exam';
+    if (d === 6) dayTag = 'rest';
+    var taskHtml = '';
+    for (var t = 0; t < day.tasks.length; t++) {
+      var task = day.tasks[t];
+      taskHtml += '<div class="task-item"><input type="checkbox" '+(task.done?'checked':'')+' onchange="toggleTask('+d+','+t+')"><span class="task-text'+(task.done?' done':'')+'">'+task.text+'</span><span class="task-time">'+task.time+'</span><span class="task-type '+task.type+'">'+getTaskTypeLabel(task.type)+'</span></div>';
+    }
+    container.innerHTML += '<div class="day-card"><div class="day-header"><h4>📅 '+day.day+'</h4><span class="day-tag '+dayTag+'">'+getDayTagLabel(d)+'</span></div>'+taskHtml+'</div>';
+  }
+  updateStats();
+}
+function getPhase(week) {
+  if (week <= 10) return {name:'基础阶段',tag:'foundation'};
+  if (week <= 17) return {name:'强化阶段',tag:'enhance'};
+  if (week <= 22) return {name:'真题阶段',tag:'exam'};
+  return {name:'冲刺阶段',tag:'sprint'};
+}
+function getDayTagLabel(d) {
+  if (d === 5) return '📝 模考日';
+  if (d === 6) return '🎯 复盘日';
+  return '📖 学习日';
+}
+function getTaskTypeLabel(type) {
+  var map = { xingce:'行测', shenlun:'申论', review:'复习', mock:'模考' };
+  return map[type] || type;
+}
+function toggleTask(dayIdx, taskIdx) {
+  var tasks = loadTasks(currentWeek);
+  tasks[dayIdx].tasks[taskIdx].done = !tasks[dayIdx].tasks[taskIdx].done;
+  saveTasks(currentWeek, tasks);
+  renderSchedule();
+}
+function updateStats() {
+  var tasks = loadTasks(currentWeek);
+  var total = 0, done = 0;
+  for (var d = 0; d < tasks.length; d++) {
+    for (var t = 0; t < tasks[d].tasks.length; t++) {
+      total++;
+      if (tasks[d].tasks[t].done) done++;
+    }
+  }
+  var el1 = document.getElementById('totalTasks');
+  var el2 = document.getElementById('completedTasks');
+  var el3 = document.getElementById('completionRate');
+  if (el1) el1.textContent = total;
+  if (el2) el2.textContent = done;
+  if (el3) el3.textContent = total > 0 ? Math.round(done/total*100) + '%' : '0%';
+}
+function changeWeek(delta) {
+  currentWeek += delta;
+  if (currentWeek < 1) currentWeek = 1;
+  if (currentWeek > totalWeeks) currentWeek = totalWeeks;
+  renderSchedule();
+}
+
+// ==================== 个人中心 ====================
+function initProfile() {
+  var saved = localStorage.getItem('kaogong_profile');
+  if (saved) {
+    try { var p = JSON.parse(saved); document.getElementById('profileName').textContent = p.name; document.getElementById('editName').value = p.name; document.getElementById('editExam').value = p.exam; } catch(e) {}
+  }
+  loadAIConfig();
+  renderErrorBook();
+}
+function saveProfile() {
+  var name = document.getElementById('editName').value.trim() || '考公学子';
+  var exam = document.getElementById('editExam').value;
+  localStorage.setItem('kaogong_profile', JSON.stringify({name:name, exam:exam}));
+  document.getElementById('profileName').textContent = name;
+  showToast('✅ 个人设置已保存','success');
+}
+// AI配置
+function loadAIConfig() {
+  if (!window.KaoGongAI) return;
+  var config = KaoGongAI.getConfig();
+  document.getElementById('aiPlatform').value = config.platform;
+  document.getElementById('aiApiKey').value = config.apiKey || '';
+  document.getElementById('aiCustomUrl').value = config.customBaseUrl || '';
+  document.getElementById('aiCustomModel').value = config.customModel || '';
+  updateModelOptions();
+  if (config.model) {
+    var modelSelect = document.getElementById('aiModel');
+    for (var i = 0; i < modelSelect.options.length; i++) {
+      if (modelSelect.options[i].value === config.model) { modelSelect.selectedIndex = i; break; }
+    }
+  }
+  onPlatformChange();
+  updateAIStatus();
+}
+function onPlatformChange() {
+  var platform = document.getElementById('aiPlatform').value;
+  document.getElementById('customUrlGroup').style.display = platform === 'custom' ? 'flex' : 'none';
+  document.getElementById('customModelGroup').style.display = platform === 'custom' ? 'flex' : 'none';
+  updateModelOptions();
+}
+function updateModelOptions() {
+  if (!window.KaoGongAI) return;
+  var platform = document.getElementById('aiPlatform').value;
+  var p = KaoGongAI.PLATFORMS[platform];
+  if (!p) return;
+  var select = document.getElementById('aiModel');
+  select.innerHTML = '';
+  for (var i = 0; i < p.models.length; i++) {
+    var opt = document.createElement('option');
+    opt.value = p.models[i].id;
+    opt.textContent = p.models[i].name;
+    select.appendChild(opt);
+  }
+}
+function saveAIConfig() {
+  if (!window.KaoGongAI) return;
+  var config = KaoGongAI.getConfig();
+  config.platform = document.getElementById('aiPlatform').value;
+  config.apiKey = document.getElementById('aiApiKey').value.trim();
+  config.model = document.getElementById('aiModel').value;
+  config.customBaseUrl = document.getElementById('aiCustomUrl').value.trim();
+  config.customModel = document.getElementById('aiCustomModel').value.trim();
+  config.enabled = !!config.apiKey;
+  KaoGongAI.saveConfig(config);
+  updateAIStatus();
+  showToast('✅ AI配置已保存','success');
+}
+function updateAIStatus() {
+  if (!window.KaoGongAI) return;
+  var el = document.getElementById('aiStatus');
+  if (KaoGongAI.isAIEnabled()) { el.innerHTML = '🟢 已启用 ('+document.getElementById('aiPlatform').value+')'; }
+  else { el.innerHTML = '🔴 未配置'; }
+}
+function testAIConnection() {
+  if (!window.KaoGongAI) { document.getElementById('aiTestResult').className='test-result error'; document.getElementById('aiTestResult').textContent='❌ AI模块未加载'; return; }
+  var btn = document.querySelector('.test-btn');
+  btn.disabled = true;
+  btn.textContent = '⏳ 测试中...';
+  var resultEl = document.getElementById('aiTestResult');
+  resultEl.className = 'test-result';
+  resultEl.textContent = '';
+  saveAIConfig();
+  KaoGongAI.chat('你好，请回复"连接成功"四个字。')
+    .then(function(r) {
+      resultEl.className = 'test-result success';
+      resultEl.innerHTML = '✅ 连接成功！响应：' + r.substring(0, 100);
+      btn.disabled = false;
+      btn.textContent = '🔌 测试连接';
+    })
+    .catch(function(err) {
+      resultEl.className = 'test-result error';
+      resultEl.textContent = '❌ ' + err.message;
+      btn.disabled = false;
+      btn.textContent = '🔌 测试连接';
+    });
+}
+// 错题本
+var errorBookData = [
+  { id:1, title:'排列组合问题：从5人中选3人排成一排', module:'数量关系', status:'pending', answer:'A', correct:'C', analysis:'考虑顺序，用排列公式A(5,3)=5×4×3=60。注意区分排列和组合。', aiComment:'排列组合的核心是判断是否考虑顺序。本题"排成一排"明确有顺序要求，应使用排列。建议多做同类题巩固。', userAnswer:'', redone:false, mastered:false },
+  { id:2, title:'图形推理：九宫格找规律', module:'判断推理', status:'pending', answer:'B', correct:'D', analysis:'观察每行图形的对称轴数量，第一行1、2、3条，第二行2、3、4条，第三行应为3、4、5条。', aiComment:'图形推理题要注意观察角度，本题考察对称轴数量递增规律。建议建立图形推理的解题框架。', userAnswer:'', redone:false, mastered:false },
+  { id:3, title:'选词填空：依次填入划横线部分', module:'言语理解', status:'pending', answer:'A', correct:'C', analysis:'根据上下文语境，"革故鼎新"强调创新变革，与后文"与时俱进"呼应。', aiComment:'逻辑填空要注重上下文语境关联，不要只看单个词语的搭配。', userAnswer:'', redone:false, mastered:false },
+  { id:4, title:'资料分析：增长率计算', module:'资料分析', status:'pending', answer:'B', correct:'A', analysis:'增长率=(现期-基期)/基期×100%。注意区分增长率和增长量。', aiComment:'资料分析要熟练掌握增长率、比重、倍数等基本公式，提高计算速度。', userAnswer:'', redone:false, mastered:false },
+  { id:5, title:'逻辑判断：三段论推理', module:'判断推理', status:'pending', answer:'C', correct:'A', analysis:'所有A是B，所有B是C，推出所有A是C。注意概念的周延性。', aiComment:'三段论推理要掌握"所有"和"有些"的推理规则，注意概念范围。', userAnswer:'', redone:false, mastered:false },
+  { id:6, title:'申论：概括题答题要点', module:'申论', status:'pending', answer:'缺少规范表述', correct:'使用官方规范表述', analysis:'申论概括题要使用规范的政策语言，避免口语化表达。', aiComment:'建议多读人民日报评论和半月谈，积累规范表述。', userAnswer:'', redone:false, mastered:false },
+  { id:7, title:'常识判断：历史事件排序', module:'常识判断', status:'pending', answer:'B', correct:'D', analysis:'戊戌变法(1898)→辛亥革命(1911)→五四运动(1919)→新中国成立(1949)。', aiComment:'历史时间线要建立框架记忆，建议按时间轴整理重要事件。', userAnswer:'', redone:false, mastered:false }
+];
+function loadErrorBook() {
+  var saved = localStorage.getItem('kaogong_error_book');
+  if (saved) { try { return JSON.parse(saved); } catch(e) {} }
+  return JSON.parse(JSON.stringify(errorBookData));
+}
+function saveErrorBook(data) { localStorage.setItem('kaogong_error_book', JSON.stringify(data)); }
+var currentErrorFilter = 'all';
+function renderErrorBook() {
+  var data = loadErrorBook();
+  var total = data.length;
+  var mastered = data.filter(function(q){return q.status === 'mastered';}).length;
+  var pending = total - mastered;
+  document.getElementById('errorTotal').textContent = total;
+  document.getElementById('errorMastered').textContent = mastered;
+  document.getElementById('errorPending').textContent = pending;
+  var list = document.getElementById('errorBookList');
+  var filtered = data;
+  if (currentErrorFilter === 'pending') filtered = data.filter(function(q){return q.status === 'pending';});
+  if (currentErrorFilter === 'mastered') filtered = data.filter(function(q){return q.status === 'mastered';});
+  if (filtered.length === 0) { list.innerHTML = '<p style="color:var(--text2);font-size:13px;text-align:center;padding:20px">暂无错题</p>'; return; }
+  var html = '';
+  for (var i = 0; i < filtered.length; i++) {
+    var q = filtered[i];
+    var realIdx = data.indexOf(q);
+    html += '<div class="error-item" onclick="toggleErrorDetail('+realIdx+')"><div class="ei-header"><span class="ei-title">'+q.title+'</span><span class="ei-status '+(q.status==='mastered'?'mastered':'pending')+'">'+(q.status==='mastered'?'✅ 已掌握':'⏳ 待复习')+'</span></div><div class="ei-module">📂 '+q.module+'</div><div class="ei-preview">你的答案：'+q.answer+' | 正确答案：'+q.correct+'</div><div class="error-detail" id="errorDetail'+realIdx+'"><strong>📝 解析：</strong>'+q.analysis+'<br><br><strong>🤖 AI点评：</strong>'+q.aiComment+'<br><br><strong>✅ 正确答案：</strong>'+q.correct+'<div class="redo-area"><label style="font-size:13px;font-weight:600;color:var(--text)">✏️ 重新作答：</label><textarea id="redoInput'+realIdx+'" placeholder="输入你的新答案...">'+(q.userAnswer||'')+'</textarea><button class="redo-btn" onclick="event.stopPropagation();redoError('+realIdx+')">📤 提交重做</button></div></div></div>';
+  }
+  list.innerHTML = html;
+}
+function filterErrors(filter, btn) {
+  currentErrorFilter = filter;
+  var parent = btn.parentElement;
+  var btns = parent.querySelectorAll('button');
+  for (var i = 0; i < btns.length; i++) btns[i].classList.remove('active');
+  btn.classList.add('active');
+  renderErrorBook();
+}
+function toggleErrorDetail(index) {
+  var el = document.getElementById('errorDetail'+index);
+  if (el) el.classList.toggle('show');
+}
+function redoError(index) {
+  var data = loadErrorBook();
+  var input = document.getElementById('redoInput'+index);
+  if (!input) return;
+  var answer = input.value.trim();
+  if (!answer) { showToast('⚠️ 请输入你的答案','warning'); return; }
+  data[index].userAnswer = answer;
+  data[index].redone = true;
+  data[index].status = 'mastered';
+  saveErrorBook(data);
+  renderErrorBook();
+  showToast('✅ 已完成重做，该题已标记为已掌握！','success');
+}
+
+// ==================== 社区 ====================
+var postsData = JSON.parse(localStorage.getItem('kaogong_posts') || 'null') || [
+  { id:1, title:'行测数量关系到底怎么学？', category:'xingce', categoryLabel:'行测', content:'刷了很多题但数量关系还是提不上去，求大神指点学习方法！', author:'考公小白', time:'2026-07-26 14:30', likes:12, liked:false, comments:[{author:'行测高手',text:'建议先掌握基础题型，再逐步提高难度。推荐从工程问题、行程问题入手。',time:'2026-07-26 15:20'}], tags:['数量关系','学习方法'] },
+  { id:2, title:'申论大作文如何突破70分？', category:'shenlun', categoryLabel:'申论', content:'每次申论都是60多分，大作文总是写不好，求指导！', author:'申论苦手', time:'2026-07-25 09:15', likes:8, liked:false, comments:[], tags:['申论','大作文'] },
+  { id:3, title:'结构化面试经验分享', category:'interview', categoryLabel:'面试', content:'刚刚通过面试，分享一些备考经验和答题技巧，希望能帮到大家！', author:'上岸学长', time:'2026-07-24 20:00', likes:25, liked:false, comments:[{author:'备考中',text:'太实用了！感谢分享！',time:'2026-07-24 21:10'},{author:'面试小白',text:'请问答题时间怎么控制？',time:'2026-07-25 08:30'}], tags:['面试','经验分享'] },
+  { id:4, title:'2026年国考报名时间预测', category:'exam', categoryLabel:'考试资讯', content:'根据往年经验，预计2026年国考将在10月中旬发布公告，11月底笔试。', author:'资讯君', time:'2026-07-23 10:00', likes:6, liked:false, comments:[], tags:['国考','报名'] },
+  { id:5, title:'每天坚持学习4小时，打卡第30天', category:'study', categoryLabel:'学习心得', content:'不知不觉已经坚持30天了，行测正确率从60%提升到了75%，继续加油！', author:'坚持打卡', time:'2026-07-22 22:00', likes:18, liked:false, comments:[{author:'加油鸭',text:'太棒了！向你学习！',time:'2026-07-22 22:30'}], tags:['打卡','坚持'] }
+];
+function savePosts() { localStorage.setItem('kaogong_posts', JSON.stringify(postsData)); }
+function renderPosts(searchTerm) {
+  var list = document.getElementById('postList');
+  if (!list) return;
+  var data = postsData;
+  if (searchTerm) { var term = searchTerm.toLowerCase(); data = data.filter(function(p){ return p.title.toLowerCase().indexOf(term) >= 0 || p.content.toLowerCase().indexOf(term) >= 0 || (p.tags||[]).some(function(t){return t.toLowerCase().indexOf(term) >= 0;}); }); }
+  if (data.length === 0) { list.innerHTML = '<div class="card" style="text-align:center;padding:40px"><p style="color:var(--text2)">暂无帖子</p></div>'; return; }
+  var html = '';
+  for (var i = 0; i < data.length; i++) {
+    var p = data[i];
+    var realIdx = postsData.indexOf(p);
+    html += '<div class="post-card"><div class="post-header"><div><span class="post-category '+p.category+'">'+p.categoryLabel+'</span><div class="post-title" onclick="togglePostContent('+realIdx+')">'+p.title+'</div></div></div>';
+    html += '<div class="post-meta"><span>👤 '+p.author+'</span><span>📅 '+p.time+'</span></div>';
+    html += '<div class="post-content" id="postContent'+realIdx+'">'+p.content+'</div>';
+    if (p.tags && p.tags.length) { html += '<div class="post-tags">'; for (var t=0;t<p.tags.length;t++) { html += '<span class="tag">#'+p.tags[t]+'</span>'; } html += '</div>'; }
+    html += '<div class="post-actions"><button class="'+(p.liked?'liked':'')+'" onclick="toggleLike('+realIdx+')">'+(p.liked?'❤️ ':'🤍 ')+p.likes+'</button><button onclick="toggleComments('+realIdx+')">💬 评论 ('+(p.comments?p.comments.length:0)+')</button></div>';
+    html += '<div class="comment-section" id="commentSection'+realIdx+'">';
+    if (p.comments && p.comments.length) { for (var c=0;c<p.comments.length;c++) { html += '<div class="comment-item"><span class="comment-author">'+p.comments[c].author+'</span><span class="comment-text">'+p.comments[c].text+'</span><span class="comment-time">'+p.comments[c].time+'</span></div>'; } }
+    html += '<div class="comment-input"><input type="text" id="commentInput'+realIdx+'" placeholder="输入评论..."><button onclick="addComment('+realIdx+')">发送</button></div>';
+    html += '</div></div>';
+  }
+  list.innerHTML = html;
+}
+function toggleCreatePost() {
+  var form = document.getElementById('createPostForm');
+  form.classList.toggle('show');
+}
+function createPost() {
+  var title = document.getElementById('postTitle').value.trim();
+  var category = document.getElementById('postCategory').value;
+  var content = document.getElementById('postContent').value.trim();
+  var tagsStr = document.getElementById('postTags').value.trim();
+  if (!title) { showToast('⚠️ 请输入帖子标题','warning'); return; }
+  if (!content) { showToast('⚠️ 请输入帖子内容','warning'); return; }
+  var categoryLabels = { xingce:'行测', shenlun:'申论', interview:'面试', exam:'考试资讯', study:'学习心得' };
+  var tags = tagsStr ? tagsStr.split(',').map(function(t){return t.trim();}).filter(function(t){return t;}) : [];
+  var newPost = { id:Date.now(), title:title, category:category, categoryLabel:categoryLabels[category], content:content, author:'考公学子', time:new Date().toLocaleString(), likes:0, liked:false, comments:[], tags:tags };
+  postsData.unshift(newPost);
+  savePosts();
+  renderPosts();
+  document.getElementById('createPostForm').classList.remove('show');
+  document.getElementById('postTitle').value = '';
+  document.getElementById('postContent').value = '';
+  document.getElementById('postTags').value = '';
+  showToast('✅ 发布成功！','success');
+}
+function searchPosts() {
+  var term = document.getElementById('searchPost').value.trim();
+  renderPosts(term);
+}
+function togglePostContent(index) {
+  var el = document.getElementById('postContent'+index);
+  if (el) el.classList.toggle('show');
+}
+function toggleComments(index) {
+  var el = document.getElementById('commentSection'+index);
+  if (el) el.classList.toggle('show');
+}
+function addComment(index) {
+  var input = document.getElementById('commentInput'+index);
+  if (!input || !input.value.trim()) { showToast('⚠️ 请输入评论内容','warning'); return; }
+  postsData[index].comments = postsData[index].comments || [];
+  postsData[index].comments.push({ author:'考公学子', text:input.value.trim(), time:new Date().toLocaleString() });
+  savePosts();
+  renderPosts();
+  showToast('✅ 评论成功','success');
+}
+function toggleLike(index) {
+  postsData[index].liked = !postsData[index].liked;
+  postsData[index].likes += postsData[index].liked ? 1 : -1;
+  savePosts();
+  renderPosts();
+}
+
+// ==================== 初始化 ====================
+(function() {
+  // 恢复主题
+  var savedTheme = localStorage.getItem('kaogong_theme');
+  if (savedTheme === 'light') {
+    document.documentElement.setAttribute('data-theme','light');
+    document.getElementById('themeBtn').textContent = '☀️';
+  }
+  // 初始化首页
+  initHome();
+  // 恢复错题本数据
+  var savedErrors = localStorage.getItem('kaogong_error_book');
+  if (!savedErrors) {
+    saveErrorBook(JSON.parse(JSON.stringify(errorBookData)));
+  }
+})();
+</script>
+</body>
+</html>
